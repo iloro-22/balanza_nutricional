@@ -27,7 +27,8 @@ typedef enum {
    EV_TOQUE_PANTALLA = 10,
    EV_BOTON_100G = 11,
    EV_BOTON_500G = 12,
-   EV_BOTON_1000G = 13
+   EV_BOTON_1000G = 13,
+   EV_ENVIAR_ESP32 = 14
 } EventoBalanza;
 
 typedef enum {

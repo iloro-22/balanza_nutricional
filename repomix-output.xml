@@ -1,0 +1,2503 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+inc/
+  alimentos.h
+  arbol_menu.h
+  calculo_nutricional.h
+  esp32_uart.h
+  font8x8.h
+  FreeRTOSConfig.h
+  fsm_balanza.h
+  ili9341.h
+  main.h
+  sensor_peso.h
+  ssp1.h
+  task_pantalla.h
+  xpt2046.h
+include/
+  README
+lib/
+  README
+sim/
+  FreeRTOS.h
+  README.MD
+  sapi.h
+  sdl_bridge.c
+  ssp1.h
+  task.h
+src/
+  arbol_menu.c
+  calculo_nutricional.c
+  esp32_uart.c
+  fsm_balanza.c
+  ili9341.c
+  main.c
+  sensor_peso.c
+  ssp1.c
+  task_pantalla.c
+  xpt2046.c
+test/
+  README
+tests/
+  test_pantalla.c
+tools/
+  generador.py
+  macros.csv
+.gitignore
+config.mk
+Makefile.sim
+README.md
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="inc/alimentos.h">
+#ifndef ALIMENTOS_H
+#define ALIMENTOS_H
+#include <stdint.h>
+
+typedef struct {
+    float proteinas;
+    float carbohidratos;
+    float grasas;
+    float calorias;
+} informacion_alimento;
+
+extern const informacion_alimento tabla_base[];
+
+#endif
+</file>
+
+<file path="inc/calculo_nutricional.h">
+#ifndef CALCULO_NUTRICIONAL_H
+#define CALCULO_NUTRICIONAL_H
+#include <stdint.h>
+#include "alimentos.h"
+
+informacion_alimento calcular_macros(uint8_t id_alimento, float peso);
+
+#endif
+</file>
+
+<file path="inc/font8x8.h">
+#ifndef FONT8X8_H
+#define FONT8X8_H
+
+#include <stdint.h>
+
+// Matriz de caracteres de 8x8 (desde ASCII 32 ' ' hasta ASCII 126 '~')
+static const uint8_t font8x8[95][8] = {
+    ['0' - 32] = {0x00, 0x70, 0x88, 0x98, 0xA8, 0xC8, 0x88, 0x70},
+	['1' - 32] = {0x00, 0x20, 0x60, 0x20, 0x20, 0x20, 0x20, 0x70},
+	['2' - 32] = {0x00, 0x70, 0x88, 0x08, 0x30, 0x40, 0x80, 0xF8},
+	['3' - 32] = {0x00, 0xF8, 0x08, 0x10, 0x30, 0x08, 0x88, 0x70},
+	['4' - 32] = {0x00, 0x10, 0x30, 0x50, 0x90, 0xF8, 0x10, 0x10},
+	['5' - 32] = {0x00, 0xF8, 0x80, 0xF0, 0x08, 0x08, 0x88, 0x70},
+	['6' - 32] = {0x00, 0x70, 0x80, 0xF0, 0x88, 0x88, 0x88, 0x70},
+	['7' - 32] = {0x00, 0xF8, 0x08, 0x10, 0x20, 0x40, 0x40, 0x40},
+	['8' - 32] = {0x00, 0x70, 0x88, 0x88, 0x70, 0x88, 0x88, 0x70},
+	['9' - 32] = {0x00, 0x70, 0x88, 0x88, 0x78, 0x08, 0x10, 0x60},
+	['.' - 32] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x30, 0x30},
+	[':' - 32] = {0x00, 0x00, 0x30, 0x30, 0x00, 0x30, 0x30, 0x00},
+    [' ' - 32] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+	['A' - 32] = {0x00, 0x70, 0x88, 0x88, 0xF8, 0x88, 0x88, 0x88},
+	['B' - 32] = {0x00, 0x78, 0x88, 0x88, 0x78, 0x88, 0x88, 0x78},
+	['C' - 32] = {0x00, 0x70, 0x88, 0x08, 0x08, 0x08, 0x88, 0x70},
+	['D' - 32] = {0x00, 0x78, 0x88, 0x88, 0x88, 0x88, 0x88, 0x78},
+	['E' - 32] = {0x00, 0xF8, 0x08, 0x08, 0x78, 0x08, 0x08, 0xF8},
+	['F' - 32] = {0x00, 0xF8, 0x08, 0x08, 0x78, 0x08, 0x08, 0x08},
+	['G' - 32] = {0x00, 0x70, 0x88, 0x08, 0xE8, 0x88, 0x88, 0xF0},
+	['H' - 32] = {0x00, 0x88, 0x88, 0x88, 0xF8, 0x88, 0x88, 0x88},
+	['I' - 32] = {0x00, 0x70, 0x20, 0x20, 0x20, 0x20, 0x20, 0x70},
+	['J' - 32] = {0x00, 0xE0, 0x40, 0x40, 0x40, 0x48, 0x48, 0x30},
+	['K' - 32] = {0x00, 0x88, 0x48, 0x28, 0x18, 0x28, 0x48, 0x88},
+	['L' - 32] = {0x00, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0xF8},
+	['M' - 32] = {0x00, 0x88, 0xD8, 0xA8, 0xA8, 0x88, 0x88, 0x88},
+	['N' - 32] = {0x00, 0x88, 0x98, 0xA8, 0xC8, 0x88, 0x88, 0x88},
+	['O' - 32] = {0x00, 0x70, 0x88, 0x88, 0x88, 0x88, 0x88, 0x70},
+	['P' - 32] = {0x00, 0x78, 0x88, 0x88, 0x78, 0x08, 0x08, 0x08},
+	['Q' - 32] = {0x00, 0x70, 0x88, 0x88, 0x88, 0xA8, 0x48, 0xB0},
+	['R' - 32] = {0x00, 0x78, 0x88, 0x88, 0x78, 0x28, 0x48, 0x88},
+	['S' - 32] = {0x00, 0xF0, 0x08, 0x08, 0x70, 0x80, 0x80, 0x78},
+	['T' - 32] = {0x00, 0xF8, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20},
+	['U' - 32] = {0x00, 0x88, 0x88, 0x88, 0x88, 0x88, 0x88, 0x70},
+	['V' - 32] = {0x00, 0x88, 0x88, 0x88, 0x88, 0x50, 0x50, 0x20},
+	['W' - 32] = {0x00, 0x88, 0x88, 0x88, 0xA8, 0xA8, 0xD8, 0x88},
+	['X' - 32] = {0x00, 0x88, 0x50, 0x20, 0x20, 0x20, 0x50, 0x88},
+	['Y' - 32] = {0x00, 0x88, 0x50, 0x20, 0x20, 0x20, 0x20, 0x20},
+	['Z' - 32] = {0x00, 0xF8, 0x80, 0x40, 0x20, 0x10, 0x08, 0xF8},
+	['a' - 32] = {0x00, 0x00, 0x70, 0x80, 0xF0, 0x88, 0xC8, 0xB0},
+	['b' - 32] = {0x00, 0x08, 0x08, 0x78, 0x88, 0x88, 0x88, 0x78},
+	['c' - 32] = {0x00, 0x00, 0x70, 0x88, 0x08, 0x08, 0x88, 0x70},
+	['d' - 32] = {0x00, 0x80, 0x80, 0xF0, 0x88, 0x88, 0xC8, 0xB0},
+	['e' - 32] = {0x00, 0x00, 0x70, 0x88, 0xF8, 0x08, 0x88, 0x70},
+	['f' - 32] = {0x00, 0x60, 0x10, 0x78, 0x10, 0x10, 0x10, 0x10},
+	['g' - 32] = {0x00, 0x00, 0xF0, 0x88, 0x88, 0xF0, 0x80, 0x88},
+	['h' - 32] = {0x00, 0x08, 0x08, 0x78, 0x88, 0x88, 0x88, 0x88},
+	['i' - 32] = {0x00, 0x20, 0x00, 0x30, 0x20, 0x20, 0x20, 0x70},
+	['j' - 32] = {0x00, 0x40, 0x00, 0x60, 0x40, 0x40, 0x48, 0x30},
+	['k' - 32] = {0x00, 0x08, 0x08, 0x88, 0x48, 0x38, 0x48, 0x88},
+	['l' - 32] = {0x00, 0x30, 0x20, 0x20, 0x20, 0x20, 0x20, 0x70},
+	['m' - 32] = {0x00, 0x00, 0x58, 0xA8, 0xA8, 0xA8, 0xA8, 0xA8},
+	['n' - 32] = {0x00, 0x00, 0x78, 0x88, 0x88, 0x88, 0x88, 0x88},
+	['o' - 32] = {0x00, 0x00, 0x70, 0x88, 0x88, 0x88, 0x88, 0x70},
+	['p' - 32] = {0x00, 0x78, 0x88, 0x88, 0x78, 0x08, 0x08, 0x08},
+	['q' - 32] = {0x00, 0x00, 0xF0, 0x88, 0x88, 0xF0, 0x80, 0x80},
+	['r' - 32] = {0x00, 0x00, 0xB0, 0xC8, 0x08, 0x08, 0x08, 0x08},
+	['s' - 32] = {0x00, 0x00, 0xF0, 0x08, 0x70, 0x80, 0x80, 0x78},
+	['t' - 32] = {0x00, 0x10, 0x78, 0x10, 0x10, 0x10, 0x90, 0x60},
+	['u' - 32] = {0x00, 0x00, 0x88, 0x88, 0x88, 0x88, 0xC8, 0xB0},
+	['v' - 32] = {0x00, 0x00, 0x88, 0x88, 0x88, 0x50, 0x50, 0x20},
+	['w' - 32] = {0x00, 0x00, 0x88, 0x88, 0xA8, 0xA8, 0xA8, 0x50},
+	['x' - 32] = {0x00, 0x00, 0x88, 0x50, 0x20, 0x20, 0x50, 0x88},
+	['y' - 32] = {0x00, 0x00, 0x88, 0x88, 0x88, 0xF0, 0x80, 0x88},
+	['z' - 32] = {0x00, 0x00, 0xF8, 0x40, 0x20, 0x10, 0x08, 0xF8}
+};
+
+#endif
+</file>
+
+<file path="inc/FreeRTOSConfig.h">
+/*
+ * FreeRTOS Kernel V10.0.1
+ * Copyright (C) 2017 Amazon.com, Inc. or its affiliates.  All Rights Reserved.
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy of
+ * this software and associated documentation files (the "Software"), to deal in
+ * the Software without restriction, including without limitation the rights to
+ * use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+ * the Software, and to permit persons to whom the Software is furnished to do so,
+ * subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+ * FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+ * COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+ * IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+ * CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ *
+ * http://aws.amazon.com/freertos
+ * http://www.FreeRTOS.org
+ */
+
+
+#ifndef FREERTOS_CONFIG_H
+#define FREERTOS_CONFIG_H
+
+#include <chip.h>
+
+/*-----------------------------------------------------------
+* Application specific definitions.
+*
+* These definitions should be adjusted for your particular hardware and
+* application requirements.
+*
+* THESE PARAMETERS ARE DESCRIBED WITHIN THE 'CONFIGURATION' SECTION OF THE
+* FreeRTOS API DOCUMENTATION AVAILABLE ON THE FreeRTOS.org WEB SITE.
+*
+* See http://www.freertos.org/a00110.html.
+*----------------------------------------------------------*/
+
+/* Ensure stdint is only used by the compiler, and not the assembler. */
+#if defined( __ICCARM__ ) || defined( __ARMCC_VERSION )
+#include <stdint.h>
+extern uint32_t SystemCoreClock;
+extern int DbgConsole_Printf( const char *fmt_s, ... );
+#endif
+
+
+#define configSUPPORT_STATIC_ALLOCATION              1
+
+#define configUSE_PREEMPTION                         1
+#define configUSE_IDLE_HOOK                          1
+#define configUSE_TICK_HOOK                          0
+#define configUSE_TICKLESS_IDLE                      0
+#define configUSE_DAEMON_TASK_STARTUP_HOOK           0
+#define configCPU_CLOCK_HZ                           ( SystemCoreClock )
+#define configTICK_RATE_HZ                           ( ( TickType_t ) 100 ) // 100 ticks per second => 1ms tick rate
+#define configMAX_PRIORITIES                         ( 7 )
+#define configMINIMAL_STACK_SIZE                     ( ( uint16_t ) 100 )
+#define configTOTAL_HEAP_SIZE                        ( ( size_t ) ( 8 * 1024 ) )    /* 85 Kbytes. */
+#define configMAX_TASK_NAME_LEN                      ( 16 )
+#define configUSE_TRACE_FACILITY                     1
+#define configUSE_16_BIT_TICKS                       0
+#define configIDLE_SHOULD_YIELD                      1
+#define configUSE_MUTEXES                            1
+#define configQUEUE_REGISTRY_SIZE                    8
+#define configCHECK_FOR_STACK_OVERFLOW               2
+#define configUSE_RECURSIVE_MUTEXES                  1
+#define configUSE_MALLOC_FAILED_HOOK                 1
+#define configUSE_APPLICATION_TASK_TAG               0
+#define configUSE_COUNTING_SEMAPHORES                1
+#define configGENERATE_RUN_TIME_STATS                0
+#define configOVERRIDE_DEFAULT_TICK_CONFIGURATION    1
+#define configRECORD_STACK_HIGH_ADDRESS              1
+
+// Add old API compatibility
+#define configENABLE_BACKWARD_COMPATIBILITY          1
+
+/* Co-routine definitions. */
+#define configUSE_CO_ROUTINES                        0
+#define configMAX_CO_ROUTINE_PRIORITIES              ( 2 )
+
+/* Software timer definitions. */
+#define configUSE_TIMERS                             1
+#define configTIMER_TASK_PRIORITY                    ( configMAX_PRIORITIES - 3 )
+#define configTIMER_QUEUE_LENGTH                     10
+#define configTIMER_TASK_STACK_DEPTH                 ( configMINIMAL_STACK_SIZE * 4 )
+
+/* Set the following definitions to 1 to include the API function, or zero
+ * to exclude the API function. */
+#define INCLUDE_vTaskPrioritySet                     1
+#define INCLUDE_uxTaskPriorityGet                    1
+#define INCLUDE_vTaskDelete                          1
+#define INCLUDE_vTaskCleanUpResources                0
+#define INCLUDE_vTaskSuspend                         1
+#define INCLUDE_vTaskDelayUntil                      1
+#define INCLUDE_vTaskDelay                           1
+#define INCLUDE_xTaskGetSchedulerState               1
+#define INCLUDE_xTimerPendFunctionCall               1
+#define INCLUDE_xSemaphoreGetMutexHolder             1
+
+/* Cortex-M specific definitions. */
+#ifdef __NVIC_PRIO_BITS
+/* __BVIC_PRIO_BITS will be specified when CMSIS is being used. */
+#define configPRIO_BITS    __NVIC_PRIO_BITS
+#else
+#define configPRIO_BITS    3                                 /* 8 priority levels. */
+#endif
+
+/* The lowest interrupt priority that can be used in a call to a "set priority"
+ * function. */
+#define configLIBRARY_LOWEST_INTERRUPT_PRIORITY         0x7
+
+/* The highest interrupt priority that can be used by any interrupt service
+ * routine that makes calls to interrupt safe FreeRTOS API functions.  DO NOT CALL
+ * INTERRUPT SAFE FREERTOS API FUNCTIONS FROM ANY INTERRUPT THAT HAS A HIGHER
+ * PRIORITY THAN THIS! (higher priorities are lower numeric values. */
+#define configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY    5
+
+/* Interrupt priorities used by the kernel port layer itself.  These are generic
+* to all Cortex-M ports, and do not rely on any particular library functions. */
+#define configKERNEL_INTERRUPT_PRIORITY \
+    ( configLIBRARY_LOWEST_INTERRUPT_PRIORITY << ( 8 - configPRIO_BITS ) )
+
+/* !!!! configMAX_SYSCALL_INTERRUPT_PRIORITY must not be set to zero !!!!
+ * See http://www.FreeRTOS.org/RTOS-Cortex-M3-M4.html. */
+#define configMAX_SYSCALL_INTERRUPT_PRIORITY \
+    ( configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY << ( 8 - configPRIO_BITS ) )
+
+/* Normal assert() semantics without relying on the provision of an assert.h
+ * header file. */
+#define configASSERT( x )                                       \
+    if( ( x ) == 0 ) { taskDISABLE_INTERRUPTS(); for( ;; ) {; } \
+    }
+
+/* Map the FreeRTOS printf() to the logging task printf. */
+#define configPRINTF( x )          vLoggingPrintf x
+
+/* Map the logging task's printf to the board specific output function. */
+#define configPRINT_STRING    DbgConsole_Printf
+
+/* Sets the length of the buffers into which logging messages are written - so
+ * also defines the maximum length of each log message. */
+#define configLOGGING_MAX_MESSAGE_LENGTH            100
+
+/* Set to 1 to prepend each log message with a message number, the task name,
+ * and a time stamp. */
+#define configLOGGING_INCLUDE_TIME_AND_TASK_NAME    1
+
+/* Demo specific macros that allow the application writer to insert code to be
+ * executed immediately before the MCU's STOP low power mode is entered and exited
+ * respectively.  These macros are in addition to the standard
+ * configPRE_SLEEP_PROCESSING() and configPOST_SLEEP_PROCESSING() macros, which are
+ * called pre and post the low power SLEEP mode being entered and exited.  These
+ * macros can be used to turn turn off and on IO, clocks, the Flash etc. to obtain
+ * the lowest power possible while the tick is off. */
+#if defined( __ICCARM__ ) || defined( __CC_ARM ) || defined( __GNUC__ )
+void vMainPreStopProcessing( void );
+void vMainPostStopProcessing( void );
+#endif /* defined(__ICCARM__) || defined(__CC_ARM) || defined(__GNUC__) */
+
+#define configPRE_STOP_PROCESSING     vMainPreStopProcessing
+#define configPOST_STOP_PROCESSING    vMainPostStopProcessing
+
+/* Definitions that map the FreeRTOS port interrupt handlers to their CMSIS
+ * standard names. */
+#define vPortSVCHandler               SVC_Handler
+#define xPortPendSVHandler            PendSV_Handler
+#define xPortSysTickHandler           SysTick_Handler
+#define vHardFault_Handler            HardFault_Handler
+
+/* IMPORTANT: This define MUST be commented when used with STM32Cube firmware,
+ *            to prevent overwriting SysTick_Handler defined within STM32Cube HAL. */
+/* #define xPortSysTickHandler SysTick_Handler */
+
+/*********************************************
+ * FreeRTOS specific demos
+ ********************************************/
+
+/* The address of an echo server that will be used by the two demo echo client
+ * tasks.
+ * http://www.freertos.org/FreeRTOS-Plus/FreeRTOS_Plus_TCP/TCP_Echo_Clients.html
+ * http://www.freertos.org/FreeRTOS-Plus/FreeRTOS_Plus_TCP/UDP_Echo_Clients.html */
+#define configECHO_SERVER_ADDR0       192
+#define configECHO_SERVER_ADDR1       168
+#define configECHO_SERVER_ADDR2       2
+#define configECHO_SERVER_ADDR3       6
+#define configTCP_ECHO_CLIENT_PORT    7
+
+/* Prevent the assembler seeing code it doesn't understand. */
+#ifdef __ICCARM__
+/* Logging task definitions. */
+extern void vMainUARTPrintString( char * pcString );
+void vLoggingPrintf( const char * pcFormat,
+                     ... );
+
+extern int iMainRand32( void );
+
+/* Pseudo random number generator, just used by demos so does not have to be
+ * secure.  Do not use the standard C library rand() function as it can cause
+ * unexpected behaviour, such as calls to malloc(). */
+#define configRAND32()    iMainRand32()
+#endif
+
+#endif /* FREERTOS_CONFIG_H */
+</file>
+
+<file path="inc/ssp1.h">
+#ifndef DRIVERS_SPI_SSP1_H_
+#define DRIVERS_SPI_SSP1_H_
+
+#include "sapi.h" // Cabecera de LPCOpen para los tipos de datos del LPC4337
+
+// Inicializa el periférico SSP1 del LPC4337 en modo SPI Maestro (~10 MHz, CPOL=0, CPHA=0)
+void SSP1_Init(void);
+
+// Transmite un byte por MOSI y retorna el byte recibido por MISO (Full-Duplex)
+uint8_t SSP1_transfer_byte(uint8_t data);
+
+// Permite cambiar el tamaño de la palabra entre 8 bits (comandos/touch) y 16 bits (píxeles)
+void SSP1_change_format(uint8_t data_bits);
+
+#endif /* DRIVERS_SPI_SSP1_H_ */
+</file>
+
+<file path="inc/xpt2046.h">
+#ifndef XPT2046_H_
+#define XPT2046_H_
+
+#include "sapi.h"
+#include "ili9341.h"
+#include <stdint.h>
+#include <stdbool.h>
+
+/* Definicion de Pines (Bornera P1 de la EDU-CIAA) */
+#define XPT2046_CS   T_FIL1   // P1 - Pin 36
+#define XPT2046_IRQ  T_FIL2   // P1 - Pin 37
+
+/* Limites crudos del ADC de 12 bits (0..4095) */
+#define XPT2046_RAW_X_MIN  220
+#define XPT2046_RAW_X_MAX  3850
+#define XPT2046_RAW_Y_MIN  250
+#define XPT2046_RAW_Y_MAX  3800
+
+/* Flags de orientacion para pantalla horizontal (320x240) */
+#define XPT2046_SWAP_XY    1
+#define XPT2046_INVERT_X   0
+#define XPT2046_INVERT_Y   1
+
+#ifndef LCD_WIDTH
+#define LCD_WIDTH   ILI9341_WIDTH
+#endif
+#ifndef LCD_HEIGHT
+#define LCD_HEIGHT  ILI9341_HEIGHT
+#endif
+
+void XPT2046_init(void);
+bool XPT2046_isPress(void);
+uint16_t XPT2046_mapX(uint16_t rawX);
+uint16_t XPT2046_mapY(uint16_t rawY);
+bool XPT2046_getTouch(uint16_t *x, uint16_t *y);
+
+#endif /* XPT2046_H_ */
+</file>
+
+<file path="include/README">
+This directory is intended for project header files.
+
+A header file is a file containing C declarations and macro definitions
+to be shared between several project source files. You request the use of a
+header file in your project source file (C, C++, etc) located in `src` folder
+by including it, with the C preprocessing directive `#include'.
+
+```src/main.c
+
+#include "header.h"
+
+int main (void)
+{
+ ...
+}
+```
+
+Including a header file produces the same results as copying the header file
+into each source file that needs it. Such copying would be time-consuming
+and error-prone. With a header file, the related declarations appear
+in only one place. If they need to be changed, they can be changed in one
+place, and programs that include the header file will automatically use the
+new version when next recompiled. The header file eliminates the labor of
+finding and changing all the copies as well as the risk that a failure to
+find one copy will result in inconsistencies within a program.
+
+In C, the convention is to give header files names that end with `.h'.
+
+Read more about using header files in official GCC documentation:
+
+* Include Syntax
+* Include Operation
+* Once-Only Headers
+* Computed Includes
+
+https://gcc.gnu.org/onlinedocs/cpp/Header-Files.html
+</file>
+
+<file path="lib/README">
+This directory is intended for project specific (private) libraries.
+PlatformIO will compile them to static libraries and link into the executable file.
+
+The source code of each library should be placed in a separate directory
+("lib/your_library_name/[Code]").
+
+For example, see the structure of the following example libraries `Foo` and `Bar`:
+
+|--lib
+|  |
+|  |--Bar
+|  |  |--docs
+|  |  |--examples
+|  |  |--src
+|  |     |- Bar.c
+|  |     |- Bar.h
+|  |  |- library.json (optional. for custom build options, etc) https://docs.platformio.org/page/librarymanager/config.html
+|  |
+|  |--Foo
+|  |  |- Foo.c
+|  |  |- Foo.h
+|  |
+|  |- README --> THIS FILE
+|
+|- platformio.ini
+|--src
+   |- main.c
+
+Example contents of `src/main.c` using Foo and Bar:
+```
+#include <Foo.h>
+#include <Bar.h>
+
+int main (void)
+{
+  ...
+}
+
+```
+
+The PlatformIO Library Dependency Finder will find automatically dependent
+libraries by scanning project source files.
+
+More information about PlatformIO Library Dependency Finder
+- https://docs.platformio.org/page/librarymanager/ldf.html
+</file>
+
+<file path="sim/FreeRTOS.h">
+#ifndef FREERTOS_MOCK_H
+#define FREERTOS_MOCK_H
+
+#include <stdint.h>
+#include <stddef.h>
+#include <stdlib.h>
+
+#define configMINIMAL_STACK_SIZE 128
+#define tskIDLE_PRIORITY 0
+
+#define pdMS_TO_TICKS(ms) (ms)
+
+typedef void (*TaskFunction_t)(void *);
+typedef void* TaskHandle_t;
+typedef uint32_t TickType_t;
+
+#endif
+</file>
+
+<file path="sim/README.MD">
+Estos archivos son para simular la comunicacion SPI entre el micro y la pantalla.
+Fueron utilizados para probar el SW realizado para dichos periféricos.
+</file>
+
+<file path="sim/sapi.h">
+#ifndef SAPI_MOCK_H
+#define SAPI_MOCK_H
+
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdlib.h>
+
+#define OFF 0
+#define ON  1
+
+#define GPIO_OUTPUT 1
+#define GPIO_INPUT  0
+
+#define GPIO0 0
+#define GPIO1 1
+#define GPIO2 2
+#define GPIO3 3
+#define GPIO4 4
+
+void boardConfig(void);
+void gpioInit(uint8_t pin, uint8_t direction);
+void gpioWrite(uint8_t pin, uint8_t value);
+void delay(uint32_t duration_ms);
+
+#endif
+</file>
+
+<file path="sim/ssp1.h">
+#ifndef SSP1_MOCK_H
+#define SSP1_MOCK_H
+
+#include <stdint.h>
+
+void SSP1_Init(void);
+uint8_t SSP1_transfer_byte(uint8_t byte);
+
+#endif
+</file>
+
+<file path="sim/task.h">
+#ifndef TASK_MOCK_H
+#define TASK_MOCK_H
+
+#include "FreeRTOS.h"
+
+int xTaskCreate(TaskFunction_t pvTaskCode,
+                const char * const pcName,
+                uint16_t usStackDepth,
+                void *pvParameters,
+                uint32_t uxPriority,
+                TaskHandle_t *pxCreatedTask);
+
+void vTaskDelay(TickType_t xTicksToDelay);
+void vTaskStartScheduler(void);
+
+#endif
+</file>
+
+<file path="src/arbol_menu.c">
+#include "arbol_menu.h"
+#include <stddef.h>
+
+// 1. Nivel 3: Hojas (Alimentos finales con ID real para cálculo de macros)
+static NodoMenu_t alim_lomo     = { "Lomo",     1, true, NULL, {NULL}, 0 };
+static NodoMenu_t alim_pechuga  = { "Pechuga",  2, true, NULL, {NULL}, 0 };
+static NodoMenu_t alim_bondiola = { "Bondiola", 3, true, NULL, {NULL}, 0 };
+
+static NodoMenu_t alim_espinaca = { "Espinaca", 4, true, NULL, {NULL}, 0 };
+static NodoMenu_t alim_lentejas = { "Lentejas", 5, true, NULL, {NULL}, 0 };
+static NodoMenu_t alim_papa     = { "Papa",     6, true, NULL, {NULL}, 0 };
+
+// 2. Nivel 2: Subcategorías
+static NodoMenu_t sub_vaca       = { "Vaca",       0, false, NULL, { &alim_lomo },     1 };
+static NodoMenu_t sub_pollo      = { "Pollo",      0, false, NULL, { &alim_pechuga },  1 };
+static NodoMenu_t sub_cerdo      = { "Cerdo",      0, false, NULL, { &alim_bondiola }, 1 };
+
+static NodoMenu_t sub_hojas      = { "Hojas",      0, false, NULL, { &alim_espinaca }, 1 };
+static NodoMenu_t sub_legumbres  = { "Legumbres",  0, false, NULL, { &alim_lentejas }, 1 };
+static NodoMenu_t sub_tuberculos = { "Tuberculos", 0, false, NULL, { &alim_papa },     1 };
+
+// 3. Nivel 1: Categorías Principales
+static NodoMenu_t cat_carne   = { "Carne",   0, false, NULL, { &sub_vaca, &sub_pollo, &sub_cerdo }, 3 };
+static NodoMenu_t cat_verdura = { "Verdura", 0, false, NULL, { &sub_hojas, &sub_legumbres, &sub_tuberculos }, 3 };
+
+// 4. Nivel 0: Raíz del Sistema
+NodoMenu_t arbol_raiz = { "ALIMENTOS", 0, false, NULL, { &cat_carne, &cat_verdura }, 2 };
+
+// Función para enlazar los punteros padre hacia arriba
+void arbol_alimentos_init(void) {
+    cat_carne.padre   = &arbol_raiz;
+    cat_verdura.padre = &arbol_raiz;
+
+    sub_vaca.padre       = &cat_carne;
+    sub_pollo.padre      = &cat_carne;
+    sub_cerdo.padre      = &cat_carne;
+
+    sub_hojas.padre      = &cat_verdura;
+    sub_legumbres.padre  = &cat_verdura;
+    sub_tuberculos.padre = &cat_verdura;
+
+    alim_lomo.padre     = &sub_vaca;
+    alim_pechuga.padre  = &sub_pollo;
+    alim_bondiola.padre = &sub_cerdo;
+
+    alim_espinaca.padre = &sub_hojas;
+    alim_lentejas.padre = &sub_legumbres;
+    alim_papa.padre     = &sub_tuberculos;
+}
+</file>
+
+<file path="src/calculo_nutricional.c">
+/**
+ * @file calculo_nutricional.c
+ * @brief Lógica de procesamiento de datos nutricionales y escalado de macros.
+ * 
+ * ============================================================================
+ * NOTAS DE ARQUITECTURA Y GESTIÓN DE MEMORIA
+ * ============================================================================
+ * 1. MEMORIA FLASH (ROM): La base de datos (tabla_base) se genera automáticamente
+ *    vía script de Python y se declara con la directiva 'const'. Esto obliga al 
+ *    compilador a "quemar" la matriz entera directamente en la memoria Flash 
+ *    del microcontrolador, liberando la valiosa y limitada memoria RAM para 
+ *    que FreeRTOS gestione las tareas y las colas de mensajes sin desbordes.
+ * 
+ * 2. DESACOPLAMIENTO DE INTERFAZ: La lógica de la balanza es "ciega" respecto 
+ *    a la pantalla. La FSM no procesa cadenas de texto (ej: "Pollo"). Solo 
+ *    recibe un 'id_alimento' (entero) desde la interfaz, lo usa como índice para 
+ *    acceder a la memoria Flash en tiempo constante O(1), y devuelve la matemática.
+ * 
+ * 3. REGLA DE TRES: Los valores nutricionales en tabla_base están normalizados 
+ *    cada 100 gramos. El algoritmo calcula un factor multiplicador en base al 
+ *    peso neto actual para escalar los macronutrientes en tiempo real.
+ * ============================================================================
+ */
+
+#include "alimentos.h"
+
+informacion_alimento calcular_macros(uint8_t id_alimento, float peso){
+   informacion_alimento resultado = {0.0,0.0,0.0,0.0};
+   
+   if ( peso <= 0.0 ) {
+      return resultado;
+      }
+   float factor = peso / 100.0;
+   
+   resultado.calorias = tabla_base[id_alimento].calorias * factor;
+   resultado.proteinas = tabla_base[id_alimento].proteinas * factor;
+   resultado.carbohidratos = tabla_base[id_alimento].carbohidratos * factor;
+   resultado.grasas = tabla_base[id_alimento].grasas * factor;
+   return resultado;
+   }
+</file>
+
+<file path="src/esp32_uart.c">
+
+</file>
+
+<file path="src/sensor_peso.c">
+
+</file>
+
+<file path="src/ssp1.c">
+#include "ssp1.h"
+
+void SSP1_Init(void)
+{
+    /* Inicializa hardware LPC_SSP1 */
+    spiInit(SPI0);
+
+    /* Velocidad de 2 MHz para máxima estabilidad */
+    Chip_SSP_Disable(LPC_SSP1);
+    Chip_SSP_SetFormat(LPC_SSP1, SSP_BITS_8, SSP_FRAMEFORMAT_SPI, SSP_CLOCK_CPHA0_CPOL0);
+    Chip_SSP_SetMaster(LPC_SSP1, 1);
+    Chip_SSP_SetBitRate(LPC_SSP1, 2000000);
+    Chip_SSP_Enable(LPC_SSP1);
+
+    /* Vaciar buffer RX con tiempo limite para evitar bucles infinitos */
+    uint32_t timeout = 1000;
+    while ((LPC_SSP1->SR & SSP_STAT_RNE) && --timeout) {
+        (void)LPC_SSP1->DR;
+    }
+}
+
+uint8_t SSP1_transfer_byte(uint8_t data)
+{
+    uint32_t timeout = 500000;
+
+    // Esperar espacio en el buffer de transmision
+    while (!(LPC_SSP1->SR & SSP_STAT_TNF) && --timeout) {};
+    if (timeout == 0) return 0xFF; // Error por tiempo de espera
+
+    LPC_SSP1->DR = data;
+
+    timeout = 500000;
+    // Esperar el byte recibido por MISO
+    while (!(LPC_SSP1->SR & SSP_STAT_RNE) && --timeout) {};
+    if (timeout == 0) return 0xFF; // Error por tiempo de espera
+
+    return (uint8_t)LPC_SSP1->DR;
+}
+
+void SSP1_change_format(uint8_t size)
+{
+    Chip_SSP_Disable(LPC_SSP1);
+    if (size == 8)
+        Chip_SSP_SetFormat(LPC_SSP1, SSP_BITS_8, SSP_FRAMEFORMAT_SPI, SSP_CLOCK_CPHA0_CPOL0);
+    else if (size == 16)
+        Chip_SSP_SetFormat(LPC_SSP1, SSP_BITS_16, SSP_FRAMEFORMAT_SPI, SSP_CLOCK_CPHA0_CPOL0);
+    Chip_SSP_Enable(LPC_SSP1);
+}
+</file>
+
+<file path="test/README">
+This directory is intended for PlatformIO Test Runner and project tests.
+
+Unit Testing is a software testing method by which individual units of
+source code, sets of one or more MCU program modules together with associated
+control data, usage procedures, and operating procedures, are tested to
+determine whether they are fit for use. Unit testing finds problems early
+in the development cycle.
+
+More information about PlatformIO Unit Testing:
+- https://docs.platformio.org/en/latest/advanced/unit-testing/index.html
+</file>
+
+<file path="tests/test_pantalla.c">
+#include "ili9341.h"
+#include "xpt2046.h"
+
+#define BTN_X 60
+#define BTN_Y 90
+#define BTN_W 200
+#define BTN_H 60
+
+int main(void) {
+    uint16_t touch_x = 0;
+    uint16_t touch_y = 0;
+    uint8_t estado_color = 0;
+
+    ILI9341_init();
+    XPT2046_init();
+    ILI9341_fillScreen(ILI9341_BLACK);
+    ILI9341_fillRect(BTN_X, BTN_Y, BTN_W, BTN_H, ILI9341_WHITE);
+    ILI9341_drawString(BTN_X + 25, BTN_Y + 20, "CAMBIAR COLOR", ILI9341_BLACK, ILI9341_WHITE);
+
+    while (1) {
+        if (XPT2046_isPress()) {
+            XPT2046_getTouch(&touch_x, &touch_y);
+
+            if (touch_x >= BTN_X && touch_x <= (BTN_X + BTN_W) &&
+                touch_y >= BTN_Y && touch_y <= (BTN_Y + BTN_H)) {
+                estado_color = !estado_color;
+                ILI9341_fillScreen(estado_color ? ILI9341_BLUE : ILI9341_BLACK);
+                ILI9341_fillRect(BTN_X, BTN_Y, BTN_W, BTN_H, ILI9341_WHITE);
+                ILI9341_drawString(BTN_X + 25, BTN_Y + 20, "CAMBIAR COLOR", ILI9341_BLACK, ILI9341_WHITE);
+
+                while (XPT2046_isPress()) {
+                }
+            }
+        }
+    }
+
+    return 0;
+}
+</file>
+
+<file path="tools/generador.py">
+buimport csv
+
+codigo_c = """// Archivo autogenerado - NO EDITAR A MANO
+#include "alimentos.h"
+
+// Los datos corresponden a los valores cada 100 gramos
+const informacion_alimento tabla_base[] = {
+"""
+
+with open('macros.csv', 'r', encoding='utf-8') as archivo:
+    lector = csv.DictReader(archivo)
+    for fila in lector:
+        # Formatea cada linea del CSV como un elemento del struct en C
+        codigo_c += f"    {{{fila['proteinas']}, {fila['carbohidratos']}, {fila['grasas']}, {fila['calorias']}}}, // ID {fila['id']}: {fila['nombre']}\n"
+
+codigo_c += "};\n"
+
+with open('alimentos.c', 'w', encoding='utf-8') as salida:
+    salida.write(codigo_c)
+    
+print("Archivo alimentos.c generado con exito.")
+</file>
+
+<file path="tools/macros.csv">
+id,nombre,calorias,proteinas,carbohidratos,grasas
+0,Vacio,0,0,0,0
+1,Pollo,165,31.0,0.0,3.6
+2,Chipa Tradicional,340,12.0,35.0,18.0
+3,Masa Pizza Fermentada,250,8.5,49.0,1.2
+</file>
+
+<file path=".gitignore">
+# Binarios y objetos del compilador de ARM
+*.o
+*.d
+*.elf
+*.bin
+*.hex
+*.map
+*.axf
+
+# Carpetas de salida donde la CIAA tira los ejecutables
+out/
+build/
+
+# Archivos temporales de Neovim
+*.swp
+*.swo
+*~
+
+# Basura del explorador de Windows
+Thumbs.db
+Desktop.ini
+</file>
+
+<file path="config.mk">
+# Compile options
+VERBOSE=n
+OPT=g
+USE_NANO=y
+SEMIHOST=n
+USE_FPU=y
+
+# Libraries
+USE_LPCOPEN=y
+USE_SAPI=y
+USE_FREERTOS=y
+FREERTOS_HEAP_TYPE=4
+</file>
+
+<file path="README.md">
+# Balanza Nutricional Inteligente ⚖️
+
+Sistema embebido de pesaje y cálculo nutricional desarrollado sobre FreeRTOS para la placa EDU-CIAA NXP. Diseñado para medir porciones exactas y calcular macronutrientes en tiempo real, ideal para registrar métricas precisas para planes de hipertrofia o seguimiento dietético.
+
+**Arquitectura de Software**
+El firmware está estructurado mediante una Máquina de Estados Finitos (FSM) modular y tareas concurrentes, comunicadas de forma asíncrona a través de colas de mensajes del RTOS para garantizar un bajo consumo de CPU.
+
+**Hardware Utilizado**
+* **Cerebro:** EDU-CIAA NXP (LPC4337).
+* **Adquisición de Datos:** Celda de carga con conversor HX711, implementando un filtro de umbral (*deadband*) analógico por software.
+* **Interfaz Visual:** Pantalla manejada por bus SPI.
+* **Conectividad:** Módulo ESP32 vía UART para telemetría y registro de macros.
+
+**Estructura de Directorios**
+* `inc/`: Cabeceras (`.h`), contratos de los módulos y configuración de los estados.
+* `src/`: Implementación (`.c`), lógica de tareas del RTOS, drivers de comunicación y lecturas físicas.
+</file>
+
+<file path="inc/arbol_menu.h">
+#ifndef ARBOL_MENU_H
+#define ARBOL_MENU_H
+
+#include <stdint.h>
+#include <stdbool.h>
+
+typedef struct NodoMenu {
+    const char *nombre;               // Texto a mostrar en el botón o encabezado
+    uint8_t id_alimento;              // ID único para la FSM (0 si es una categoría intermedia)
+    bool es_hoja;                     // true: alimento final | false: categoría con submenú
+    struct NodoMenu *padre;           // Puntero al nivel anterior (para el botón VOLVER)
+    struct NodoMenu *hijos[4];        // Hasta 4 botones por pantalla (grilla 2x2)
+    uint8_t cant_hijos;               // Cantidad real de opciones en este nivel
+} NodoMenu_t;
+
+// Puntero a la raíz del árbol
+extern NodoMenu_t arbol_raiz;
+
+void arbol_alimentos_init(void);
+
+#endif
+</file>
+
+<file path="inc/esp32_uart.h">
+#ifndef ESP32_UART_H
+#define ESP32_UART_H
+
+#include <stdint.h>
+#include "alimentos.h"
+
+void esp_enviar_macros(uint8_t id_alimento, float peso,
+                       informacion_alimento macros);
+
+#endif
+</file>
+
+<file path="inc/main.h">
+#ifndef MAIN_H
+
+#define MAIN_H
+
+
+#include "sapi.h"
+#include "ili9341.h"
+#include "FreeRTOS.h"
+#include "task.h"
+#include "xpt2046.h"
+#include <stdio.h>
+#include <stdbool.h>
+#include <stdint.h>
+
+#endif // "MAIN_H"
+</file>
+
+<file path="inc/sensor_peso.h">
+#ifndef SENSOR_PESO_H
+#define SENSOR_PESO_H
+
+#include <stdint.h>
+
+void hx711_tara(void);
+void hx711_CalibrarEscala(uint16_t peso_patron_gramos);
+
+#endif
+</file>
+
+<file path="sim/sdl_bridge.c">
+#include <SDL2/SDL.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include "sapi.h"
+#include "ili9341.h"
+#include "xpt2046.h"
+
+#define DISPLAY_WIDTH   240
+#define DISPLAY_HEIGHT  320
+#define SCALE_FACTOR    2   // Escala para ver la pantalla 2x mas grande en la PC
+
+static SDL_Window *window = NULL;
+static SDL_Renderer *renderer = NULL;
+static SDL_Texture *texture = NULL;
+static uint32_t framebuffer[DISPLAY_WIDTH * DISPLAY_HEIGHT];
+
+// Variables para simular el tactil
+static bool sim_touch_pressed = false;
+static uint16_t sim_touch_x = 0;
+static uint16_t sim_touch_y = 0;
+
+// Variables para emular el controlador grafico ILI9341 via SPI
+static uint8_t sim_dc = 0;          // 0 = Comando, 1 = Datos
+static uint8_t sim_cmd = 0;         // Ultimo comando recibido
+static int sim_param_count = 0;     // Contador de parametros del comando
+
+static uint16_t win_x1 = 0, win_x2 = DISPLAY_WIDTH - 1;
+static uint16_t win_y1 = 0, win_y2 = DISPLAY_HEIGHT - 1;
+static uint16_t cur_x = 0, cur_y = 0;
+
+static uint8_t msb_byte = 0;
+static bool is_msb = true;
+
+// Inicializacion de la ventana SDL2
+bool sdl_init(void) {
+    if (window != NULL) return true;
+
+    if (SDL_Init(SDL_INIT_VIDEO) < 0) {
+        printf("[SDL ERROR] No se pudo inicializar SDL: %s\n", SDL_GetError());
+        return false;
+    }
+
+    window = SDL_CreateWindow(
+        "Simulador Balanza Nutricional (ILI9341 + XPT2046)",
+        SDL_WINDOWPOS_CENTERED,
+        SDL_WINDOWPOS_CENTERED,
+        DISPLAY_WIDTH * SCALE_FACTOR,
+        DISPLAY_HEIGHT * SCALE_FACTOR,
+        SDL_WINDOW_SHOWN
+    );
+
+    if (!window) {
+        printf("[SDL ERROR] No se pudo crear la ventana: %s\n", SDL_GetError());
+        return false;
+    }
+
+    renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+    if (!renderer) {
+        renderer = SDL_CreateRenderer(window, -1, 0);
+    }
+
+    texture = SDL_CreateTexture(
+        renderer,
+        SDL_PIXELFORMAT_ARGB8888,
+        SDL_TEXTUREACCESS_STREAMING,
+        DISPLAY_WIDTH,
+        DISPLAY_HEIGHT
+    );
+
+    for (int i = 0; i < DISPLAY_WIDTH * DISPLAY_HEIGHT; i++) {
+        framebuffer[i] = 0xFF000000;
+    }
+
+    printf("[SIMULADOR] Ventana de pantalla inicializada (%dx%d px)\n", DISPLAY_WIDTH * SCALE_FACTOR, DISPLAY_HEIGHT * SCALE_FACTOR);
+    return true;
+}
+
+// Procesa eventos de SDL (mouse y ventana)
+void sdl_poll_events(void) {
+    if (!window) return;
+
+    SDL_Event event;
+    while (SDL_PollEvent(&event)) {
+        if (event.type == SDL_QUIT) {
+            SDL_DestroyTexture(texture);
+            SDL_DestroyRenderer(renderer);
+            SDL_DestroyWindow(window);
+            SDL_Quit();
+            exit(0);
+        }
+        else if (event.type == SDL_MOUSEBUTTONDOWN) {
+            if (event.button.button == SDL_BUTTON_LEFT) {
+                sim_touch_pressed = true;
+                sim_touch_x = event.button.x / SCALE_FACTOR;
+                sim_touch_y = event.button.y / SCALE_FACTOR;
+            }
+        }
+        else if (event.type == SDL_MOUSEMOTION) {
+            if (sim_touch_pressed) {
+                sim_touch_x = event.motion.x / SCALE_FACTOR;
+                sim_touch_y = event.motion.y / SCALE_FACTOR;
+            }
+        }
+        else if (event.type == SDL_MOUSEBUTTONUP) {
+            if (event.button.button == SDL_BUTTON_LEFT) {
+                sim_touch_pressed = false;
+            }
+        }
+    }
+}
+
+// Coloca un pixel en el framebuffer de SDL2 (RGB565 -> ARGB8888)
+void sdl_put_pixel(uint16_t x, uint16_t y, uint16_t color565) {
+    if (x >= DISPLAY_WIDTH || y >= DISPLAY_HEIGHT) return;
+
+    uint8_t r = (color565 >> 11) & 0x1F;
+    uint8_t g = (color565 >> 5)  & 0x3F;
+    uint8_t b = color565         & 0x1F;
+
+    r = (r * 255) / 31;
+    g = (g * 255) / 63;
+    b = (b * 255) / 31;
+
+    framebuffer[y * DISPLAY_WIDTH + x] = (0xFF << 24) | (r << 16) | (g << 8) | b;
+}
+
+// Refresca la pantalla en la PC
+void sdl_refresh(void) {
+    if (!window) return;
+    sdl_poll_events();
+    SDL_UpdateTexture(texture, NULL, framebuffer, DISPLAY_WIDTH * sizeof(uint32_t));
+    SDL_RenderClear(renderer);
+    SDL_RenderCopy(renderer, texture, NULL, NULL);
+    SDL_RenderPresent(renderer);
+}
+
+// ============================================================================
+//   EMULACION DEL BUS SPI Y PINES PARA EL CONTROLADOR ILI9341
+// ============================================================================
+
+void boardConfig(void) {
+    sdl_init();
+}
+
+void gpioInit(uint8_t pin, uint8_t direction) {}
+
+#ifndef ILI9341_DC
+    #ifdef ILI9341_GPIO_DC
+        #define ILI9341_DC ILI9341_GPIO_DC
+    #elif defined(LCD_DC)
+        #define ILI9341_DC LCD_DC
+    #endif
+#endif
+
+void gpioWrite(uint8_t pin, uint8_t value) {
+#ifdef ILI9341_DC
+    if (pin == ILI9341_DC) {
+        sim_dc = value;
+    }
+#else
+    #ifdef ILI9341_CS
+    if (pin != ILI9341_CS) {
+        sim_dc = value;
+    }
+    #else
+    sim_dc = value;
+    #endif
+#endif
+}
+
+bool gpioRead(uint8_t pin) {
+    return false;
+}
+
+void delay(uint32_t ms) {
+    sdl_refresh();
+    SDL_Delay(ms);
+}
+
+void SSP1_Init(void) {}
+void SSP1_change_format(uint8_t bits) {}
+
+// Procesa cada byte transmitido por la libreria ili9341.c
+uint8_t SSP1_transfer_byte(uint8_t byte) {
+    if (sim_dc == 0) {
+        // Es un Comando de la pantalla
+        sim_cmd = byte;
+        sim_param_count = 0;
+        is_msb = true;
+    } else {
+        // Son Datos enviados a la pantalla
+        switch (sim_cmd) {
+            case 0x2A: // Setear ventana de columnas (X)
+                if (sim_param_count == 0) win_x1 = (byte << 8);
+                else if (sim_param_count == 1) { win_x1 |= byte; cur_x = win_x1; }
+                else if (sim_param_count == 2) win_x2 = (byte << 8);
+                else if (sim_param_count == 3) win_x2 |= byte;
+                sim_param_count++;
+                break;
+
+            case 0x2B: // Setear ventana de filas (Y)
+                if (sim_param_count == 0) win_y1 = (byte << 8);
+                else if (sim_param_count == 1) { win_y1 |= byte; cur_y = win_y1; }
+                else if (sim_param_count == 2) win_y2 = (byte << 8);
+                else if (sim_param_count == 3) win_y2 |= byte;
+                sim_param_count++;
+                break;
+
+            case 0x2C: // Escritura de pixeles en memoria (RAMWR)
+            case 0x3C:
+                if (is_msb) {
+                    msb_byte = byte;
+                    is_msb = false;
+                } else {
+                    uint16_t color565 = (msb_byte << 8) | byte;
+                    sdl_put_pixel(cur_x, cur_y, color565);
+                    cur_x++;
+                    if (cur_x > win_x2) {
+                        cur_x = win_x1;
+                        cur_y++;
+                        if (cur_y > win_y2) cur_y = win_y1;
+                    }
+                    is_msb = true;
+                }
+                sim_param_count++;
+                break;
+
+            default:
+                break;
+        }
+    }
+    return 0;
+}
+
+// ============================================================================
+//   EMULACION DEL TACTIL XPT2046
+// ============================================================================
+
+bool XPT2046_isPress(void) {
+    sdl_poll_events();
+    return sim_touch_pressed;
+}
+
+bool XPT2046_getTouch(uint16_t *x, uint16_t *y) {
+    sdl_poll_events();
+    if (!sim_touch_pressed) return false;
+    if (x) *x = sim_touch_x;
+    if (y) *y = sim_touch_y;
+    return true;
+}
+
+// ============================================================================
+//   MOCK DE FREERTOS
+// ============================================================================
+
+static void (*saved_task)(void*) = NULL;
+static void *saved_param = NULL;
+
+void xTaskCreate(void (*task)(void*), const char *name, uint16_t stack, void *param, uint32_t priority, void *handle) {
+    saved_task = task;
+    saved_param = param;
+}
+
+void vTaskDelay(uint32_t ticks) {
+    sdl_refresh();
+    SDL_Delay(20);
+}
+
+void vTaskStartScheduler(void) {
+    if (saved_task) {
+        saved_task(saved_param);
+    }
+    while (1) {
+        sdl_refresh();
+        SDL_Delay(20);
+    }
+}
+</file>
+
+<file path="src/ili9341.c">
+#include "ili9341.h"
+#include "xpt2046.h"
+
+/* Retardo seguro por software (No depende de SysTick ni interrupciones) */
+static void soft_delay_ms(uint32_t ms) {
+    for (volatile uint32_t i = 0; i < ms * 20000; i++) {
+        __asm__("nop");
+    }
+}
+
+void writeCommand(uint8_t cmd) {
+    gpioWrite(ILI9341_DC, OFF);
+    gpioWrite(ILI9341_CS, OFF);
+    SSP1_transfer_byte(cmd);
+    gpioWrite(ILI9341_CS, ON);
+}
+
+void writeData(uint8_t data) {
+    gpioWrite(ILI9341_DC, ON);
+    gpioWrite(ILI9341_CS, OFF);
+    SSP1_transfer_byte(data);
+    gpioWrite(ILI9341_CS, ON);
+}
+
+void ILI9341_init(void) {
+    SSP1_Init();
+    soft_delay_ms(250);
+
+    /* Desactivar Chip Select del táctil para evitar colisiones en SPI */
+    gpioInit(XPT2046_CS, GPIO_OUTPUT);
+    gpioWrite(XPT2046_CS, ON);
+
+    gpioInit(ILI9341_CS, GPIO_OUTPUT);
+    gpioInit(ILI9341_DC, GPIO_OUTPUT);
+    gpioInit(ILI9341_RST, GPIO_OUTPUT);
+
+    gpioWrite(ILI9341_CS, ON);
+    gpioWrite(ILI9341_DC, ON);
+
+    /* Reset por hardware */
+    gpioWrite(ILI9341_RST, ON);
+    soft_delay_ms(10);
+    gpioWrite(ILI9341_RST, OFF);
+    soft_delay_ms(20);
+    gpioWrite(ILI9341_RST, ON);
+    soft_delay_ms(150);
+
+    writeCommand(0x01); // Software Reset
+    soft_delay_ms(150);
+
+    /* Secuencia de configuración de energía y reloj del ILI9341 */
+    writeCommand(0xCB);
+    writeData(0x39); writeData(0x2C); writeData(0x00); writeData(0x34); writeData(0x02);
+
+    writeCommand(0xCF);
+    writeData(0x00); writeData(0xC1); writeData(0x30);
+
+    writeCommand(0xE8);
+    writeData(0x85); writeData(0x00); writeData(0x78);
+
+    writeCommand(0xEA);
+    writeData(0x00); writeData(0x00);
+
+    writeCommand(0xED);
+    writeData(0x64); writeData(0x03); writeData(0x12); writeData(0x81);
+
+    writeCommand(0xF7);
+    writeData(0x20);
+
+    writeCommand(0xC0); // Power Control 1
+    writeData(0x23);
+
+    writeCommand(0xC1); // Power Control 2
+    writeData(0x10);
+
+    writeCommand(0xC5); // VCOM Control 1
+    writeData(0x3E); writeData(0x28);
+
+    writeCommand(0xC7); // VCOM Control 2
+    writeData(0x86);
+
+    writeCommand(0x36); // MADCTL (Orientación apaisada 180°)
+    writeData(0xE8);
+
+    writeCommand(0x3A); // Pixel Format (RGB565)
+    writeData(0x55);
+
+    writeCommand(0xB1); // Frame Rate Control
+    writeData(0x00); writeData(0x18);
+
+    writeCommand(0xB6); // Display Function Control
+    writeData(0x08); writeData(0x82); writeData(0x27);
+
+    writeCommand(0x11); // Sleep Out
+    soft_delay_ms(150);
+
+    writeCommand(0x29); // Display ON
+    soft_delay_ms(50);
+}
+
+void ILI9341_setAddressWindow(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1) {
+    writeCommand(0x2A);
+    writeData(x0 >> 8);
+    writeData(x0 & 0xFF);
+    writeData(x1 >> 8);
+    writeData(x1 & 0xFF);
+
+    writeCommand(0x2B);
+    writeData(y0 >> 8);
+    writeData(y0 & 0xFF);
+    writeData(y1 >> 8);
+    writeData(y1 & 0xFF);
+
+    gpioWrite(ILI9341_DC, OFF);
+    gpioWrite(ILI9341_CS, OFF);
+    SSP1_transfer_byte(0x2C);
+    gpioWrite(ILI9341_DC, ON);
+}
+
+void ILI9341_drawPixel(uint16_t x, uint16_t y, uint16_t color) {
+    if (x >= ILI9341_WIDTH || y >= ILI9341_HEIGHT) return;
+    ILI9341_setAddressWindow(x, y, x, y);
+    SSP1_transfer_byte(color >> 8);
+    SSP1_transfer_byte(color & 0xFF);
+    gpioWrite(ILI9341_CS, ON);
+}
+
+void ILI9341_fillScreen(uint16_t color) {
+    ILI9341_setAddressWindow(0, 0, ILI9341_WIDTH - 1, ILI9341_HEIGHT - 1);
+
+    uint8_t hi = color >> 8;
+    uint8_t lo = color & 0xFF;
+    uint32_t total = (uint32_t)ILI9341_WIDTH * ILI9341_HEIGHT;
+
+    for (uint32_t i = 0; i < total; i++) {
+        SSP1_transfer_byte(hi);
+        SSP1_transfer_byte(lo);
+    }
+
+    gpioWrite(ILI9341_CS, ON);
+}
+
+void ILI9341_fillRect(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t color) {
+    if (x >= ILI9341_WIDTH || y >= ILI9341_HEIGHT) return;
+    if (x + w > ILI9341_WIDTH) w = ILI9341_WIDTH - x;
+    if (y + h > ILI9341_HEIGHT) h = ILI9341_HEIGHT - y;
+
+    ILI9341_setAddressWindow(x, y, x + w - 1, y + h - 1);
+
+    uint8_t hi = color >> 8;
+    uint8_t lo = color & 0xFF;
+    uint32_t total = (uint32_t)w * h;
+
+    for (uint32_t i = 0; i < total; i++) {
+        SSP1_transfer_byte(hi);
+        SSP1_transfer_byte(lo);
+    }
+
+    gpioWrite(ILI9341_CS, ON);
+}
+
+void ILI9341_drawRect(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t color) {
+    for (uint16_t i = 0; i < w; i++) {
+        ILI9341_drawPixel(x + i, y, color);
+        ILI9341_drawPixel(x + i, y + h - 1, color);
+    }
+    for (uint16_t i = 0; i < h; i++) {
+        ILI9341_drawPixel(x, y + i, color);
+        ILI9341_drawPixel(x + w - 1, y + i, color);
+    }
+}
+
+void ILI9341_drawChar(uint16_t x, uint16_t y, char c, uint16_t color, uint16_t bg) {
+    if (c < 32 || c > 126) return;
+
+    for (uint8_t i = 0; i < 8; i++) {
+        uint8_t line = font8x8[c - 32][i];
+        for (uint8_t j = 0; j < 8; j++) {
+            if (line & (1 << j)) {
+                ILI9341_drawPixel(x + j, y + i, color);
+            } else {
+                ILI9341_drawPixel(x + j, y + i, bg);
+            }
+        }
+    }
+}
+
+void ILI9341_drawString(uint16_t x, uint16_t y, const char *str, uint16_t color, uint16_t bg) {
+    while (*str) {
+        ILI9341_drawChar(x, y, *str, color, bg);
+        x += 8;
+        str++;
+    }
+}
+</file>
+
+<file path="src/xpt2046.c">
+#include "xpt2046.h"
+#include "ssp1.h"
+
+static uint16_t XPT2046_leerCanal(uint8_t comando) {
+    while (LPC_SSP1->SR & SSP_STAT_RNE) {
+        (void)LPC_SSP1->DR;
+    }
+
+    SSP1_transfer_byte(comando);
+    uint8_t b1 = SSP1_transfer_byte(0x00);
+    uint8_t b2 = SSP1_transfer_byte(0x00);
+
+    uint16_t raw = ((uint16_t)b1 << 8) | b2;
+    return (raw >> 3) & 0x0FFF;
+}
+
+void XPT2046_init(void) {
+    // Configurar SCU de LPC4337 con Buffer EZI (0x40) e interrupción Pull-Up
+    Chip_SCU_PinMuxSet(1, 3, SCU_MODE_PULLUP | SCU_MODE_INBUFF_EN | SCU_MODE_FUNC5);
+    Chip_SCU_PinMuxSet(4, 3, SCU_MODE_PULLUP | SCU_MODE_INBUFF_EN | SCU_MODE_FUNC0);
+
+    gpioInit(XPT2046_CS, GPIO_OUTPUT);
+    gpioInit(XPT2046_IRQ, GPIO_INPUT_PULLUP);
+    gpioWrite(XPT2046_CS, ON);
+
+    // Ajustar velocidad SPI a 1.5 MHz para estabilidad del táctil
+    Chip_SSP_SetBitRate(LPC_SSP1, 1500000);
+}
+
+bool XPT2046_isPress(void) {
+    // ÚNICAMENTE lee el estado lógico del pin IRQ sin alterar las líneas Chip Select
+    return (gpioRead(XPT2046_IRQ) == OFF);
+}
+
+uint16_t XPT2046_mapX(uint16_t rawX) {
+    if (rawX <= XPT2046_RAW_X_MIN) return 0;
+    if (rawX >= XPT2046_RAW_X_MAX) return LCD_WIDTH - 1;
+    return (uint32_t)(rawX - XPT2046_RAW_X_MIN) * (LCD_WIDTH - 1) /
+           (XPT2046_RAW_X_MAX - XPT2046_RAW_X_MIN);
+}
+
+uint16_t XPT2046_mapY(uint16_t rawY) {
+    if (rawY <= XPT2046_RAW_Y_MIN) return 0;
+    if (rawY >= XPT2046_RAW_Y_MAX) return LCD_HEIGHT - 1;
+    return (uint32_t)(rawY - XPT2046_RAW_Y_MIN) * (LCD_HEIGHT - 1) /
+           (XPT2046_RAW_Y_MAX - XPT2046_RAW_Y_MIN);
+}
+
+bool XPT2046_getTouch(uint16_t *x, uint16_t *y) {
+    // 1. Verificar presión antes de iniciar la ráfaga SPI
+    if (!XPT2046_isPress()) {
+        return false;
+    }
+
+    const uint8_t CMD_X = 0xD0;
+    const uint8_t CMD_Y = 0x90;
+
+    // 2. Activar Chip Select del Táctil
+    gpioWrite(ILI9341_CS, ON);
+    gpioWrite(XPT2046_CS, OFF);
+
+    // Lectura dummy de estabilización
+    (void)XPT2046_leerCanal(CMD_X);
+    (void)XPT2046_leerCanal(CMD_Y);
+
+    // 3. Captura de 5 muestras analógicas manteniendo CS activo (OFF)
+    uint16_t muestrasX[5];
+    uint16_t muestrasY[5];
+
+    for (uint8_t i = 0; i < 5; i++) {
+        // Verificar IRQ directamente sin llamar a funciones que modifiquen CS
+        if (gpioRead(XPT2046_IRQ) == ON) {
+            gpioWrite(XPT2046_CS, ON);
+            return false;
+        }
+        muestrasX[i] = XPT2046_leerCanal(CMD_X);
+        muestrasY[i] = XPT2046_leerCanal(CMD_Y);
+    }
+
+    // 4. Liberar Chip Select del Táctil
+    gpioWrite(XPT2046_CS, ON);
+
+    // 5. Ordenamiento por burbuja para filtrar ruido
+    for (uint8_t i = 0; i < 4; i++) {
+        for (uint8_t j = 0; j < 4 - i; j++) {
+            if (muestrasX[j] > muestrasX[j + 1]) {
+                uint16_t tmp = muestrasX[j];
+                muestrasX[j] = muestrasX[j + 1];
+                muestrasX[j + 1] = tmp;
+            }
+            if (muestrasY[j] > muestrasY[j + 1]) {
+                uint16_t tmp = muestrasY[j];
+                muestrasY[j] = muestrasY[j + 1];
+                muestrasY[j + 1] = tmp;
+            }
+        }
+    }
+
+    // Promedio exacto de las 3 muestras centrales con índices correctos
+    uint16_t rawX = (muestrasX[1] + muestrasX[2] + muestrasX[3]) / 3;
+    uint16_t rawY = (muestrasY[1] + muestrasY[2] + muestrasY[3]) / 3;
+
+    // Filtro relajado (descarta solo lecturas nulas o totalmente saturadas)
+    if (rawX == 0 || rawY == 0 || rawX > 4090 || rawY > 4090) {
+        return false;
+    }
+
+    // 6. Mapeo a píxeles
+    uint16_t mappedX = XPT2046_mapX(rawX);
+    uint16_t mappedY = XPT2046_mapY(rawY);
+
+#if XPT2046_SWAP_XY
+    uint16_t temp = mappedX;
+    mappedX = mappedY;
+    mappedY = temp;
+#endif
+
+#if XPT2046_INVERT_X
+    if (mappedX < LCD_WIDTH) mappedX = (LCD_WIDTH - 1) - mappedX;
+#endif
+
+#if XPT2046_INVERT_Y
+    if (mappedY < LCD_HEIGHT) mappedY = (LCD_HEIGHT - 1) - mappedY;
+#endif
+
+    if (x) *x = mappedX;
+    if (y) *y = mappedY;
+
+    return true;
+}
+</file>
+
+<file path="Makefile.sim">
+CC = gcc
+CFLAGS = -Wall -I. -Iinc -Isim
+LIBS = -lSDL2 -lpthread
+
+SRCS = src/main.c src/ili9341.c sim/sdl_bridge.c 
+OBJS = $(SRCS:.c=.o)
+TARGET = balanza_sim
+
+all: $(TARGET)
+
+$(TARGET): $(OBJS)
+	$(CC) $(OBJS) -o $(TARGET) $(LIBS)
+	@echo "--------------------------------------------------------"
+	@echo " Compilacion exitosa! Ejecuta con: ./$(TARGET)"
+	@echo "--------------------------------------------------------"
+
+%.o: %.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+src/ili9341.o: inc/font8x8.h
+
+clean:
+	rm -f $(OBJS) $(TARGET) src/*.o sim/*.o
+
+.PHONY: all clean
+</file>
+
+<file path="inc/ili9341.h">
+#ifndef ILI9341_H
+#define ILI9341_H
+
+#include <stdint.h>
+#include "sapi.h"
+#include "ssp1.h"
+#include "font8x8.h"
+
+/* Definicion de Pines */
+#define ILI9341_CS   T_COL1
+#define ILI9341_DC   T_FIL0
+#define ILI9341_RST  T_COL2
+/*Dimensiones de Pantalla*/
+#define ILI9341_WIDTH  320
+#define ILI9341_HEIGHT 240
+/*Definicion de coleres*/
+#define ILI9341_BLACK 0x0000
+#define ILI9341_WHITE 0xFFFF
+#define ILI9341_RED 0xF800
+#define ILI9341_GREEN 0x07E0
+#define ILI9341_BLUE 0x001F
+#define ILI9341_YELLOW 0xFFE0
+#define ILI9341_NAVY 0x000F
+/*Prototipos*/
+void writeCommand(uint8_t cmd);
+void writeData(uint8_t data);
+void ILI9341_init(void);
+void ILI9341_setAddressWindow(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1);
+void ILI9341_drawPixel(uint16_t x, uint16_t y, uint16_t color);
+void ILI9341_fillScreen(uint16_t color);
+void ILI9341_fillRect (uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t color);
+void ILI9341_drawRect (uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t color);
+void ILI9341_drawChar(uint16_t x, uint16_t y, char c, uint16_t color, uint16_t bg);
+void ILI9341_drawString(uint16_t x, uint16_t y, const char *str, uint16_t color, uint16_t bg);
+#endif /* ILI9341_H */
+</file>
+
+<file path="inc/task_pantalla.h">
+#ifndef TASK_PANTALLA_H
+#define TASK_PANTALLA_H 
+
+/*Includes*/
+
+#include "sapi.h"
+#include "ili9341.h"
+#include "FreeRTOS.h"
+#include "task.h"
+#include "arbol_menu.h"
+#include "queue.h"
+#include "fsm_balanza.h"
+#include "xpt2046.h"
+#include <stdio.h>
+#include <stdbool.h>
+#include <stdint.h>
+/*Constantes*/
+// 1. Encabezado Superior (Y: 0 a 30)
+#define HEADER_X                0
+#define HEADER_Y                0
+#define HEADER_W                320
+#define HEADER_H                30
+#define HEADER_TEXT_X           15
+#define HEADER_TEXT_Y           8
+
+// 2. Sector Izquierdo - Tarjeta de Peso (X: 5 a 105, Y: 35 a 190)
+#define PESO_BOX_X              5
+#define PESO_BOX_Y              35
+#define PESO_BOX_W              100
+#define PESO_BOX_H              155
+
+#define PESO_DIGITOS_X          10
+#define PESO_DIGITOS_Y          80
+#define PESO_DIGITOS_W          90
+#define PESO_DIGITOS_H          35
+
+#define PESO_TITULO_Y           48
+#define PESO_UNIDAD_Y           135
+
+// 3. Sector Central Derecho - Menú y Vistas (X: 110 a 315, Y: 35 a 190)
+#define MENU_DER_X              110
+#define MENU_DER_Y              35
+#define MENU_DER_W              205
+#define MENU_DER_H              155
+
+// Selección de Alimentos (Grilla 2x2: Ancho 95 px, Alto 55 px)
+#define BTN_ALIM_W              95
+#define BTN_ALIM_H              55
+
+// Fila Superior
+#define BTN_ALIM1_X             115
+#define BTN_ALIM1_Y             45
+#define TXT_ALIM1_X             125
+#define TXT_ALIM1_Y             64
+#define BTN_ALIM2_X             215
+#define BTN_ALIM2_Y             45
+#define TXT_ALIM2_X             225
+#define TXT_ALIM2_Y             64
+// Fila Inferior
+#define BTN_ALIM3_X             115
+#define BTN_ALIM3_Y             115
+#define TXT_ALIM3_X             125
+#define TXT_ALIM3_Y             134
+#define BTN_ALIM4_X             215
+#define BTN_ALIM4_Y             115
+#define TXT_ALIM4_X             225
+#define TXT_ALIM4_Y             134
+
+// Modo Nutricional (Filas de texto dentro del sector derecho)
+#define MACRO_FILA_KCAL_Y       45
+#define MACRO_FILA_PROT_Y       80
+#define MACRO_FILA_CARB_Y       115
+#define MACRO_FILA_GRAS_Y       150
+
+// 4. Sector Inferior - Botoneras (Y: 198 a 238, Alto: 40 px)
+// Modo Pesaje Normal (3 botones)
+#define BTN_NORMAL_Y            198
+#define BTN_NORMAL_H            40
+#define BTN_NORMAL_W            95
+#define BTN_NORMAL_ALIM_X       10
+#define BTN_NORMAL_TARA_X       112
+#define BTN_NORMAL_CALIB_X      215
+
+// Modo Selección (1 botón ancho de cancelación de 300 px)
+#define BTN_SEL_VOLVER_X        10
+#define BTN_SEL_VOLVER_Y        198
+#define BTN_SEL_VOLVER_W        300
+#define BTN_SEL_VOLVER_H        40
+
+// Modo Nutricional (3 botones cómodos de 95 px cada uno)
+#define BTN_NUTRI_Y             198
+#define BTN_NUTRI_H             40
+#define BTN_NUTRI_W             95
+
+#define BTN_NUTRI_VOLVER_X      10
+#define BTN_NUTRI_TARA_X        112
+#define BTN_NUTRI_ENVIAR_X      215
+#define TXT_BOTONERA_Y          211
+
+// Modo Pesaje Normal (3 botones)
+#define TXT_NORMAL_Y            211
+#define TXT_NORMAL_ALIM_X       21      // "ALIMENTOS"
+#define TXT_NORMAL_TARA_X       143     // "TARA"
+#define TXT_NORMAL_CALIB_X      230     // "CALIBRAR"
+
+// Modo Selección (1 botón ancho)
+#define TXT_SEL_VOLVER_X        135     // "VOLVER"
+
+// Modo Nutricional (3 botones)
+#define TXT_NUTRI_VOLVER_X      30      // "VOLVER"
+#define TXT_NUTRI_TARA_X        140     // "TARA"
+#define TXT_NUTRI_ENVIAR_X      235     // "ENVIAR"
+
+// 3. Textos del Modo Nutricional (Sector Derecho)
+#define TXT_MACRO_ETIQUETA_X    115     // Columna donde arrancan las palabras ("Kcal", "Prot:", etc.)
+#define TXT_MACRO_VALOR_X       200     // Columna donde arrancan los valores numéricos calculados
+#define TARA_BOX_X              115
+#define TARA_BOX_Y              45
+#define TARA_BOX_W              195
+#define TARA_BOX_H              135
+
+// Coordenadas de los textos dentro del cartel de Tara
+#define TXT_TARA_AVISO_X        140     // "TARANDO..."
+#define TXT_TARA_AVISO_Y        90
+#define TXT_TARA_ESPERE_X       125
+#define TXT_TARA_ESPERE_Y       115
+
+// Botones de calibración
+#define BTN_PATRON_Y            100
+#define BTN_PATRON_W            95
+#define BTN_PATRON_H            40
+#define BTN_PATRON_100G_X       10
+#define BTN_PATRON_500G_X       112
+#define BTN_PATRON_1000G_X      215
+#define TXT_PATRON_Y            113
+#define TXT_PATRON_100G_X       32
+#define TXT_PATRON_500G_X       132
+#define TXT_PATRON_1000G_X      225
+#define BTN_CALIB_CANCELAR_X    10
+#define BTN_CALIB_CANCELAR_Y    198
+#define BTN_CALIB_CANCELAR_W    300
+#define BTN_CALIB_CANCELAR_H    40
+#define TXT_CALIB_CANCELAR_X    120
+#define TXT_CALIB_CANCELAR_Y    211
+
+/*Enumerativo de los estados de la pantalla*/
+
+
+typedef enum {
+    UI_ESTADO_REPOSO,              // Pantalla apagada / modo ahorro
+    UI_ESTADO_PESAJE_NORMAL,       // Peso en grande + botones TARA y ALIMENTOS
+    UI_ESTADO_SELECCION_ALIMENTO,  // Grilla con los 6 alimentos + botón VOLVER
+    UI_ESTADO_MODO_NUTRICIONAL,    // Peso + tabla de macros calculados
+    UI_ESTADO_TARA,                // Cartel temporal "Tarando, por favor espere..."
+    UI_ESTADO_ERROR,                // Cartel de advertencia / sobrecarga
+    UI_ESTADO_CALIBRACION
+} EstadoUI;
+
+/*Prototipos de funciones*/
+
+void task_pantalla(void *pvParameters);
+void ui_marco_izq(void);
+void ui_peso(float peso);
+void ui_marco_der(void);
+void ui_menu_derecha_pesaje_normal(void);
+void ui_menu_derecha_seleccion_alimentos(const NodoMenu_t *nodo, uint8_t offset);
+void ui_menu_derecha_macros(informacion_alimento macros);
+void ui_dibujar_encabezado(const char *titulo);
+void ui_dibujar_botonera(EstadoUI estado);
+void ui_pantalla_reposo(void);
+void ui_pantalla_pesaje_base(float peso_actual);
+
+#endif // TASK_PANTALLA_H
+</file>
+
+<file path="src/main.c">
+#include "sapi.h"
+#include "ssp1.h"
+#include "ili9341.h"
+#include "xpt2046.h"
+#include <stdio.h>
+
+static void soft_delay_ms(uint32_t ms) {
+    for (volatile uint32_t i = 0; i < ms * 20000; i++) {
+        __asm__("nop");
+    }
+}
+
+static uint16_t leer(uint8_t cmd) {
+    SSP1_transfer_byte(cmd);
+    uint8_t b1 = SSP1_transfer_byte(0x00);
+    uint8_t b2 = SSP1_transfer_byte(0x00);
+    return ((((uint16_t)b1 << 8) | b2) >> 3) & 0x0FFF;
+}
+
+int main(void) {
+    boardConfig();
+    ILI9341_init();
+    XPT2046_init();
+    Chip_SCU_PinMuxSet(4, 2, SCU_MODE_PULLUP | SCU_MODE_INBUFF_EN | SCU_MODE_FUNC0);
+    Chip_GPIO_SetPinDIRInput(LPC_GPIO_PORT, 2, 2);
+    ILI9341_fillScreen(ILI9341_BLACK);
+
+    while (1) {
+        unsigned irq = Chip_GPIO_GetPinState(LPC_GPIO_PORT, 2, 2) ? 1 : 0;
+
+        gpioWrite(ILI9341_CS, ON);
+        gpioWrite(XPT2046_CS, OFF);
+        uint16_t x = leer(0xD0);
+        uint16_t y = leer(0x90);
+        gpioWrite(XPT2046_CS, ON);
+
+        printf("V2 IRQ=%u  rawX=%u  rawY=%u\r\n", irq, (unsigned)x, (unsigned)y);
+        fflush(stdout);
+        soft_delay_ms(300);
+    }
+}
+</file>
+
+<file path="inc/fsm_balanza.h">
+#ifndef FSM_BALANZA_H
+#define FSM_BALANZA_H
+#include <stdint.h>
+#include "alimentos.h"
+#include "calculo_nutricional.h"
+#include "sensor_peso.h"   // Para hx711_tara() y hx711_CalibrarEscala()
+#include "esp32_uart.h"    // Para esp_enviar_macros()
+typedef enum {
+   REPOSO,
+   PESAJE_NORMAL,
+   TARA,
+   MODO_NUTRICIONAL,
+   ESTADO_ERROR,
+   CALIBRACION
+} EstadoBalanza;
+
+typedef enum {
+   EV_SOBRECARGA = 1,
+   EV_ALIMENTO = 2,
+   EV_CAMBIO_PESO = 3,
+   EV_TARA = 4,
+   EV_TIMEOUT = 5,
+   EV_RETIRA_PESO = 6,
+   EV_VOLVER = 7,
+   EV_INICIAR_CALIBRACION = 8,
+   EV_FIN_CALIBRACION = 9,
+   EV_TOQUE_PANTALLA = 10,
+   EV_BOTON_100G = 11,
+   EV_BOTON_500G = 12,
+   EV_BOTON_1000G = 13
+} EventoBalanza;
+
+typedef enum {
+    CMD_MOSTRAR_SOLO_PESO,       // Actualiza los gramos grandes en el centro
+    CMD_MOSTRAR_MACROSyPESO,     // Dibuja la tabla nutricional + peso
+    CMD_DIBUJAR_TARA,            // Muestra "Tarando, por favor espere..."
+    CMD_PEDIR_PESO,              // Muestra los 3 botones de calibraci�n (100g, 500g, 1000g)
+    CMD_DIBUJAR_EXITO_AHORRO,    // Tilde verde de calibraci�n exitosa y se apaga a los 3 seg
+    CMD_AHORRO,                  // Apaga el backlight de una (Deep Sleep)
+    CMD_ERROR                    // Pantalla roja gigante de SOBRECARGA
+} ComandoPantalla_t;
+
+typedef struct {
+    ComandoPantalla_t evento;            
+    float peso;                           
+    informacion_alimento kcal_alimento; 
+} msj_pantalla;
+
+typedef struct {
+   EventoBalanza evento;
+   float valor_peso;
+   uint8_t id_alimento;
+} MensajeFSM;
+
+void task_fsm(void* taskParmPtr);
+#endif
+</file>
+
+<file path="src/task_pantalla.c">
+#include "task_pantalla.h"
+#include "arbol_menu.h"
+
+void ui_peso(float peso) {
+    char buffer[20];
+    ILI9341_fillRect(PESO_DIGITOS_X, PESO_DIGITOS_Y, PESO_DIGITOS_W, PESO_DIGITOS_H, ILI9341_BLACK);
+    snprintf(buffer, sizeof(buffer), "%.2f", peso);
+    ILI9341_drawString(PESO_DIGITOS_X, PESO_DIGITOS_Y, buffer, ILI9341_WHITE, ILI9341_BLACK);
+}
+
+void ui_pantalla_reposo(void) {
+    ILI9341_fillScreen(ILI9341_BLACK);
+}
+
+void ui_pantalla_pesaje_base(float peso_actual) {
+    ILI9341_fillRect(0, 0, ILI9341_WIDTH, ILI9341_HEIGHT, ILI9341_BLACK);
+    ui_marco_izq();
+    ILI9341_drawString(HEADER_TEXT_X, PESO_TITULO_Y, "PESO", ILI9341_WHITE, ILI9341_BLACK);
+    ILI9341_drawString(HEADER_TEXT_X, PESO_UNIDAD_Y, "g", ILI9341_WHITE, ILI9341_BLACK);
+    ui_peso(peso_actual);
+}
+
+void ui_dibujar_encabezado(const char *titulo) {
+    ILI9341_fillRect(HEADER_X, HEADER_Y, HEADER_W, HEADER_H, ILI9341_WHITE);
+    ILI9341_drawString(HEADER_TEXT_X, HEADER_TEXT_Y, titulo, ILI9341_BLACK, ILI9341_WHITE);
+}
+
+void ui_dibujar_botonera(EstadoUI estado) {
+    switch (estado) {
+        case UI_ESTADO_PESAJE_NORMAL:
+            ILI9341_fillRect(BTN_NORMAL_ALIM_X, BTN_NORMAL_Y, BTN_NORMAL_W, BTN_NORMAL_H, ILI9341_WHITE);
+            ILI9341_drawString(TXT_NORMAL_ALIM_X, TXT_NORMAL_Y, "ALIMENTOS", ILI9341_BLACK, ILI9341_WHITE);
+
+            ILI9341_fillRect(BTN_NORMAL_TARA_X, BTN_NORMAL_Y, BTN_NORMAL_W, BTN_NORMAL_H, ILI9341_WHITE);
+            ILI9341_drawString(TXT_NORMAL_TARA_X, TXT_NORMAL_Y, "TARA", ILI9341_BLACK, ILI9341_WHITE);
+
+            ILI9341_fillRect(BTN_NORMAL_CALIB_X, BTN_NORMAL_Y, BTN_NORMAL_W, BTN_NORMAL_H, ILI9341_WHITE);
+            ILI9341_drawString(TXT_NORMAL_CALIB_X, TXT_NORMAL_Y, "CALIBRAR", ILI9341_BLACK, ILI9341_WHITE);
+            break;
+
+        case UI_ESTADO_SELECCION_ALIMENTO:
+            ILI9341_fillRect(BTN_SEL_VOLVER_X, BTN_SEL_VOLVER_Y, BTN_SEL_VOLVER_W, BTN_SEL_VOLVER_H, ILI9341_WHITE);
+            ILI9341_drawString(TXT_SEL_VOLVER_X, TXT_BOTONERA_Y, "VOLVER", ILI9341_BLACK, ILI9341_WHITE);
+            break;
+
+        case UI_ESTADO_MODO_NUTRICIONAL:
+            ILI9341_fillRect(BTN_NUTRI_VOLVER_X, BTN_NUTRI_Y, BTN_NUTRI_W, BTN_NUTRI_H, ILI9341_WHITE);
+            ILI9341_drawString(TXT_NUTRI_VOLVER_X, TXT_BOTONERA_Y, "VOLVER", ILI9341_BLACK, ILI9341_WHITE);
+
+            ILI9341_fillRect(BTN_NUTRI_TARA_X, BTN_NUTRI_Y, BTN_NUTRI_W, BTN_NUTRI_H, ILI9341_WHITE);
+            ILI9341_drawString(TXT_NUTRI_TARA_X, TXT_BOTONERA_Y, "TARA", ILI9341_BLACK, ILI9341_WHITE);
+
+            ILI9341_fillRect(BTN_NUTRI_ENVIAR_X, BTN_NUTRI_Y, BTN_NUTRI_W, BTN_NUTRI_H, ILI9341_WHITE);
+            ILI9341_drawString(TXT_NUTRI_ENVIAR_X, TXT_BOTONERA_Y, "ENVIAR", ILI9341_BLACK, ILI9341_WHITE);
+            break;
+
+        default:
+            break;
+    }
+}
+
+void ui_marco_izq(void) {
+    ILI9341_fillRect(PESO_BOX_X, PESO_BOX_Y, PESO_BOX_W, PESO_BOX_H, ILI9341_WHITE);
+}
+
+void ui_marco_der(void) {
+    ILI9341_fillRect(MENU_DER_X, MENU_DER_Y, MENU_DER_W, MENU_DER_H, ILI9341_WHITE);
+}
+
+void ui_menu_derecha_seleccion_alimentos(const NodoMenu_t *nodo, uint8_t offset) {
+    const uint16_t bx[] = { BTN_ALIM1_X, BTN_ALIM2_X, BTN_ALIM3_X, BTN_ALIM4_X };
+    const uint16_t by[] = { BTN_ALIM1_Y, BTN_ALIM2_Y, BTN_ALIM3_Y, BTN_ALIM4_Y };
+    const uint16_t tx[] = { TXT_ALIM1_X, TXT_ALIM2_X, TXT_ALIM3_X, TXT_ALIM4_X };
+    const uint16_t ty[] = { TXT_ALIM1_Y, TXT_ALIM2_Y, TXT_ALIM3_Y, TXT_ALIM4_Y };
+
+    if (nodo->cant_hijos <= 4) {
+        for (int i = 0; i < 4; i++) {
+            if (i < nodo->cant_hijos) {
+                ILI9341_fillRect(bx[i], by[i], BTN_ALIM_W, BTN_ALIM_H, ILI9341_WHITE);
+                ILI9341_drawString(tx[i], ty[i], nodo->hijos[i]->nombre, ILI9341_BLACK, ILI9341_WHITE);
+            } else {
+                ILI9341_fillRect(bx[i], by[i], BTN_ALIM_W, BTN_ALIM_H, ILI9341_BLACK);
+            }
+        }
+    } else {
+        for (int i = 0; i < 3; i++) {
+            uint8_t idx = offset + i;
+            if (idx < nodo->cant_hijos) {
+                ILI9341_fillRect(bx[i], by[i], BTN_ALIM_W, BTN_ALIM_H, ILI9341_WHITE);
+                ILI9341_drawString(tx[i], ty[i], nodo->hijos[idx]->nombre, ILI9341_BLACK, ILI9341_WHITE);
+            } else {
+                ILI9341_fillRect(bx[i], by[i], BTN_ALIM_W, BTN_ALIM_H, ILI9341_BLACK);
+            }
+        }
+        ILI9341_fillRect(bx[3], by[3], BTN_ALIM_W, BTN_ALIM_H, ILI9341_WHITE);
+        ILI9341_drawString(tx[3], ty[3], "MAS >>", ILI9341_BLACK, ILI9341_WHITE);
+    }
+}
+
+void ui_menu_derecha_macros(informacion_alimento macros) {
+    char buffer[16];
+    ILI9341_fillRect(TXT_MACRO_VALOR_X, 40, 100, 140, ILI9341_WHITE);
+
+    snprintf(buffer, sizeof(buffer), "%.1f kcal", macros.calorias);
+    ILI9341_drawString(TXT_MACRO_VALOR_X, MACRO_FILA_KCAL_Y, buffer, ILI9341_BLACK, ILI9341_WHITE);
+
+    snprintf(buffer, sizeof(buffer), "%.1f g", macros.proteinas);
+    ILI9341_drawString(TXT_MACRO_VALOR_X, MACRO_FILA_PROT_Y, buffer, ILI9341_BLACK, ILI9341_WHITE);
+
+    snprintf(buffer, sizeof(buffer), "%.1f g", macros.grasas);
+    ILI9341_drawString(TXT_MACRO_VALOR_X, MACRO_FILA_GRAS_Y, buffer, ILI9341_BLACK, ILI9341_WHITE);
+
+    snprintf(buffer, sizeof(buffer), "%.1f g", macros.carbohidratos);
+    ILI9341_drawString(TXT_MACRO_VALOR_X, MACRO_FILA_CARB_Y, buffer, ILI9341_BLACK, ILI9341_WHITE);
+}
+
+void ui_pantalla_calibracion(void) {
+    ILI9341_fillScreen(ILI9341_BLACK);
+    ui_dibujar_encabezado("MODO CALIBRACION");
+    ILI9341_drawString(20, 50, "Apoye el peso patron y seleccione:", ILI9341_WHITE, ILI9341_BLACK);
+
+    ILI9341_fillRect(BTN_PATRON_100G_X, BTN_PATRON_Y, BTN_PATRON_W, BTN_PATRON_H, ILI9341_WHITE);
+    ILI9341_drawString(TXT_PATRON_100G_X, TXT_PATRON_Y, "100 g", ILI9341_BLACK, ILI9341_WHITE);
+
+    ILI9341_fillRect(BTN_PATRON_500G_X, BTN_PATRON_Y, BTN_PATRON_W, BTN_PATRON_H, ILI9341_WHITE);
+    ILI9341_drawString(TXT_PATRON_500G_X, TXT_PATRON_Y, "500 g", ILI9341_BLACK, ILI9341_WHITE);
+
+    ILI9341_fillRect(BTN_PATRON_1000G_X, BTN_PATRON_Y, BTN_PATRON_W, BTN_PATRON_H, ILI9341_WHITE);
+    ILI9341_drawString(TXT_PATRON_1000G_X, TXT_PATRON_Y, "1000 g", ILI9341_BLACK, ILI9341_WHITE);
+
+    ILI9341_fillRect(BTN_CALIB_CANCELAR_X, BTN_CALIB_CANCELAR_Y, BTN_CALIB_CANCELAR_W, BTN_CALIB_CANCELAR_H, ILI9341_WHITE);
+    ILI9341_drawString(TXT_CALIB_CANCELAR_X, TXT_CALIB_CANCELAR_Y, "CANCELAR", ILI9341_BLACK, ILI9341_WHITE);
+}
+
+void ui_mostrar_error(const char *mensaje) {
+    ILI9341_fillRect(TARA_BOX_X, TARA_BOX_Y, TARA_BOX_W, TARA_BOX_H, ILI9341_RED);
+    ILI9341_drawString(TXT_TARA_AVISO_X, TXT_TARA_AVISO_Y, mensaje, ILI9341_WHITE, ILI9341_RED);
+}
+
+void ui_mostrar_tara(void) {
+    ILI9341_fillRect(TARA_BOX_X, TARA_BOX_Y, TARA_BOX_W, TARA_BOX_H, ILI9341_BLUE);
+    ILI9341_drawString(TXT_TARA_AVISO_X, TXT_TARA_AVISO_Y, "TARANDO...", ILI9341_WHITE, ILI9341_BLUE);
+    ILI9341_drawString(TXT_TARA_ESPERE_X, TXT_TARA_ESPERE_Y, "Espere por favor", ILI9341_WHITE, ILI9341_BLUE);
+}
+
+void task_pantalla(void *pvParameters) {
+    EstadoUI estado_ui = UI_ESTADO_REPOSO;
+    extern QueueHandle_t cola_pantalla;
+    extern QueueHandle_t cola_eventos;
+    
+    msj_pantalla msj_in = {0};
+    uint8_t offset_alimentos = 0;
+    NodoMenu_t *nodo_actual = &arbol_raiz;
+    bool tocando = false; // Bandera para monodisparo (antirrebote de toques)
+
+    arbol_alimentos_init();
+    ILI9341_init();
+    ui_pantalla_reposo();
+    XPT2046_init();
+    while (1) {
+        // 1. Recepción de comandos de visualización desde la FSM
+        if (xQueueReceive(cola_pantalla, &msj_in, pdMS_TO_TICKS(30)) == pdTRUE) {
+            switch (msj_in.evento) {
+                case CMD_MOSTRAR_SOLO_PESO:
+                    if (estado_ui != UI_ESTADO_PESAJE_NORMAL) {
+                        ui_pantalla_pesaje_base(msj_in.peso);
+                        ui_dibujar_botonera(UI_ESTADO_PESAJE_NORMAL);
+                        estado_ui = UI_ESTADO_PESAJE_NORMAL;
+                    } else {
+                        ui_peso(msj_in.peso);
+                    }
+                    break;
+
+                case CMD_PEDIR_PESO:
+                    ui_pantalla_calibracion();
+                    estado_ui = UI_ESTADO_CALIBRACION;
+                    break;
+
+                case CMD_MOSTRAR_MACROSyPESO:
+                    if (estado_ui != UI_ESTADO_MODO_NUTRICIONAL) {
+                        ui_dibujar_encabezado("INFO NUTRICIONAL");
+                        ui_marco_izq();
+                        ui_marco_der();
+                        ui_dibujar_botonera(UI_ESTADO_MODO_NUTRICIONAL);
+                        estado_ui = UI_ESTADO_MODO_NUTRICIONAL;
+                    }
+                    ui_peso(msj_in.peso);
+                    ui_menu_derecha_macros(msj_in.kcal_alimento);
+                    break;
+
+                case CMD_DIBUJAR_TARA:
+                    ui_mostrar_tara();
+                    estado_ui = UI_ESTADO_TARA;
+                    break;
+
+                case CMD_AHORRO:
+                    ui_pantalla_reposo();
+                    estado_ui = UI_ESTADO_REPOSO;
+                    break;
+
+                case CMD_ERROR:
+                    ui_mostrar_error("SOBRECARGA");
+                    estado_ui = UI_ESTADO_ERROR;
+                    break;
+
+                case CMD_DIBUJAR_EXITO_AHORRO:
+                    ui_dibujar_encabezado("CALIBRADO OK");
+                    break;
+
+                default:
+                    break;
+            }
+        }
+
+        // 2. Comprobación y gestión táctil con filtro monodisparo
+        if (XPT2046_isPress()) {
+            if (!tocando) {
+                tocando = true; // Registramos que la pantalla empezó a presionarse
+                uint16_t x, y;
+                XPT2046_getTouch(&x, &y);
+
+                switch (estado_ui) {
+                    case UI_ESTADO_REPOSO:
+                        xQueueSend(cola_eventos, &(MensajeFSM){.evento = EV_TOQUE_PANTALLA}, 0);
+                        break;
+
+                    case UI_ESTADO_PESAJE_NORMAL:
+                        if (y >= BTN_NORMAL_Y && y <= (BTN_NORMAL_Y + BTN_NORMAL_H)) {
+                            if (x >= BTN_NORMAL_ALIM_X && x <= (BTN_NORMAL_ALIM_X + BTN_NORMAL_W)) {
+                                estado_ui = UI_ESTADO_SELECCION_ALIMENTO;
+                                offset_alimentos = 0;
+                                nodo_actual = &arbol_raiz;
+                                ui_dibujar_encabezado(nodo_actual->nombre);
+                                ui_menu_derecha_seleccion_alimentos(nodo_actual, offset_alimentos);
+                                ui_dibujar_botonera(UI_ESTADO_SELECCION_ALIMENTO);
+                            } else if (x >= BTN_NORMAL_TARA_X && x <= (BTN_NORMAL_TARA_X + BTN_NORMAL_W)) {
+                                xQueueSend(cola_eventos, &(MensajeFSM){.evento = EV_TARA}, 0);
+                            } else if (x >= BTN_NORMAL_CALIB_X && x <= (BTN_NORMAL_CALIB_X + BTN_NORMAL_W)) {
+                                xQueueSend(cola_eventos, &(MensajeFSM){.evento = EV_INICIAR_CALIBRACION}, 0);
+                            }
+                        }
+                        break;
+
+                    case UI_ESTADO_SELECCION_ALIMENTO:
+                        // Botón inferior "VOLVER"
+                        if (x >= BTN_SEL_VOLVER_X && x <= (BTN_SEL_VOLVER_X + BTN_SEL_VOLVER_W) &&
+                            y >= BTN_SEL_VOLVER_Y && y <= (BTN_SEL_VOLVER_Y + BTN_SEL_VOLVER_H)) {
+
+                            offset_alimentos = 0;
+                            if (nodo_actual->padre != NULL) {
+                                nodo_actual = nodo_actual->padre;
+                                ui_dibujar_encabezado(nodo_actual->nombre);
+                                ui_menu_derecha_seleccion_alimentos(nodo_actual, offset_alimentos);
+                            } else {
+                                estado_ui = UI_ESTADO_PESAJE_NORMAL;
+                                ui_pantalla_pesaje_base(msj_in.peso);
+                                ui_dibujar_botonera(UI_ESTADO_PESAJE_NORMAL);
+                                xQueueSend(cola_eventos, &(MensajeFSM){.evento = EV_VOLVER}, 0);
+                            }
+                        }
+                        // Botón 1
+                        else if (x >= BTN_ALIM1_X && x <= (BTN_ALIM1_X + BTN_ALIM_W) &&
+                                 y >= BTN_ALIM1_Y && y <= (BTN_ALIM1_Y + BTN_ALIM_H)) {
+                            uint8_t idx = (nodo_actual->cant_hijos > 4) ? (offset_alimentos + 0) : 0; /*Verifico si esta desplazado o no*/
+                            if (idx < nodo_actual->cant_hijos) {
+                                NodoMenu_t *elegido = nodo_actual->hijos[idx];
+                                if (elegido->es_hoja) {
+                                    xQueueSend(cola_eventos, &((MensajeFSM){.evento = EV_ALIMENTO, .id_alimento = elegido->id_alimento}), 0);
+                                    nodo_actual = &arbol_raiz;
+                                    offset_alimentos = 0;
+                                } else {
+                                    nodo_actual = elegido;
+                                    offset_alimentos = 0;
+                                    ui_dibujar_encabezado(nodo_actual->nombre);
+                                    ui_menu_derecha_seleccion_alimentos(nodo_actual, offset_alimentos);
+                                }
+                            }
+                        }
+                        // Botón 2
+                        else if (x >= BTN_ALIM2_X && x <= (BTN_ALIM2_X + BTN_ALIM_W) &&
+                                 y >= BTN_ALIM2_Y && y <= (BTN_ALIM2_Y + BTN_ALIM_H)) {
+                            uint8_t idx = (nodo_actual->cant_hijos > 4) ? (offset_alimentos + 1) : 1;
+                            if (idx < nodo_actual->cant_hijos) {
+                                NodoMenu_t *elegido = nodo_actual->hijos[idx];
+                                if (elegido->es_hoja) {
+                                    xQueueSend(cola_eventos, &((MensajeFSM){.evento = EV_ALIMENTO, .id_alimento = elegido->id_alimento}), 0);
+                                    nodo_actual = &arbol_raiz;
+                                    offset_alimentos = 0;
+                                } else {
+                                    nodo_actual = elegido;
+                                    offset_alimentos = 0;
+                                    ui_dibujar_encabezado(nodo_actual->nombre);
+                                    ui_menu_derecha_seleccion_alimentos(nodo_actual, offset_alimentos);
+                                }
+                            }
+                        }
+                        // Botón 3
+                        else if (x >= BTN_ALIM3_X && x <= (BTN_ALIM3_X + BTN_ALIM_W) &&
+                                 y >= BTN_ALIM3_Y && y <= (BTN_ALIM3_Y + BTN_ALIM_H)) {
+                            uint8_t idx = (nodo_actual->cant_hijos > 4) ? (offset_alimentos + 2) : 2;
+                            if (idx < nodo_actual->cant_hijos) {
+                                NodoMenu_t *elegido = nodo_actual->hijos[idx];
+                                if (elegido->es_hoja) {
+                                    xQueueSend(cola_eventos, &((MensajeFSM){.evento = EV_ALIMENTO, .id_alimento = elegido->id_alimento}), 0);
+                                    nodo_actual = &arbol_raiz;
+                                    offset_alimentos = 0;
+                                } else {
+                                    nodo_actual = elegido;
+                                    offset_alimentos = 0;
+                                    ui_dibujar_encabezado(nodo_actual->nombre);
+                                    ui_menu_derecha_seleccion_alimentos(nodo_actual, offset_alimentos);
+                                }
+                            }
+                        }
+                        // Botón 4 (Alimento 4 o "MÁS >>")
+                        else if (x >= BTN_ALIM4_X && x <= (BTN_ALIM4_X + BTN_ALIM_W) &&
+                                 y >= BTN_ALIM4_Y && y <= (BTN_ALIM4_Y + BTN_ALIM_H)) {
+                            if (nodo_actual->cant_hijos > 4) {
+                                offset_alimentos += 3;
+                                if (offset_alimentos >= nodo_actual->cant_hijos) {
+                                    offset_alimentos = 0;
+                                }
+                                ui_menu_derecha_seleccion_alimentos(nodo_actual, offset_alimentos);
+                            } else if (nodo_actual->cant_hijos == 4) {
+                                NodoMenu_t *elegido = nodo_actual->hijos[3];
+                                if (elegido->es_hoja) {
+                                    xQueueSend(cola_eventos, &((MensajeFSM){.evento = EV_ALIMENTO, .id_alimento = elegido->id_alimento}), 0);
+                                    nodo_actual = &arbol_raiz;
+                                    offset_alimentos = 0;
+                                } else {
+                                    nodo_actual = elegido;
+                                    offset_alimentos = 0;
+                                    ui_dibujar_encabezado(nodo_actual->nombre);
+                                    ui_menu_derecha_seleccion_alimentos(nodo_actual, offset_alimentos);
+                                }
+                            }
+                        }
+                        break;
+
+
+                    case UI_ESTADO_MODO_NUTRICIONAL:
+                        // Botonera inferior en Modo Nutricional (Y: 198 a 238)
+                        if (y >= BTN_NUTRI_Y && y <= (BTN_NUTRI_Y + BTN_NUTRI_H)) {
+                            if (x >= BTN_NUTRI_VOLVER_X && x <= (BTN_NUTRI_VOLVER_X + BTN_NUTRI_W)) {
+                                xQueueSend(cola_eventos, &(MensajeFSM){.evento = EV_VOLVER}, 0);
+                            } else if (x >= BTN_NUTRI_TARA_X && x <= (BTN_NUTRI_TARA_X + BTN_NUTRI_W)) {
+                                xQueueSend(cola_eventos, &(MensajeFSM){.evento = EV_TARA}, 0);
+                            } else if (x >= BTN_NUTRI_ENVIAR_X && x <= (BTN_NUTRI_ENVIAR_X + BTN_NUTRI_W)) {
+                                // Evento para despachar por WiFi / MQTT al ESP32
+                                xQueueSend(cola_eventos, &(MensajeFSM){.evento = EV_ALIMENTO}, 0);
+                            }
+                        }
+                        break;
+
+                    case UI_ESTADO_CALIBRACION:
+                        if (y >= BTN_PATRON_Y && y <= (BTN_PATRON_Y + BTN_PATRON_H)) {
+                            if (x >= BTN_PATRON_100G_X && x <= (BTN_PATRON_100G_X + BTN_PATRON_W)) {
+                                xQueueSend(cola_eventos, &((MensajeFSM){.evento = EV_FIN_CALIBRACION, .valor_peso = 100.0f}), 0);
+                            } else if (x >= BTN_PATRON_500G_X && x <= (BTN_PATRON_500G_X + BTN_PATRON_W)) {
+                                xQueueSend(cola_eventos, &((MensajeFSM){.evento = EV_FIN_CALIBRACION, .valor_peso = 500.0f}), 0);
+                            } else if (x >= BTN_PATRON_1000G_X && x <= (BTN_PATRON_1000G_X + BTN_PATRON_W)) {
+                                xQueueSend(cola_eventos, &((MensajeFSM){.evento = EV_FIN_CALIBRACION, .valor_peso = 1000.0f}), 0);
+                            }
+                        } else if (x >= BTN_CALIB_CANCELAR_X && x <= (BTN_CALIB_CANCELAR_X + BTN_CALIB_CANCELAR_W) &&
+                                   y >= BTN_CALIB_CANCELAR_Y && y <= (BTN_CALIB_CANCELAR_Y + BTN_CALIB_CANCELAR_H)) {
+                            xQueueSend(cola_eventos, &(MensajeFSM){.evento = EV_VOLVER}, 0);
+                        }
+                        break;
+                    default:
+                        break;
+                }
+            }
+        } else {
+            // El usuario levantó el dedo: habilitamos la captura del próximo toque
+            tocando = false;
+        }
+    }
+}
+</file>
+
+<file path="src/fsm_balanza.c">
+#include "fsm_balanza.h"
+#include "FreeRTOS.h"
+#include "queue.h"
+#include "task.h"
+
+extern TaskHandle_t handle_sensor_peso;
+extern QueueHandle_t cola_eventos;
+extern QueueHandle_t cola_pantalla;
+
+static void enviar_comando_pantalla(ComandoPantalla_t evento,
+                                    float peso,
+                                    const informacion_alimento *macros)
+{
+    msj_pantalla mensaje = {0};
+    mensaje.evento = evento;
+    mensaje.peso = peso;
+
+    if (macros != NULL) {
+        mensaje.kcal_alimento = *macros;
+    }
+
+    xQueueSend(cola_pantalla, &mensaje, portMAX_DELAY);
+}
+
+static uint16_t peso_patron_calibracion(const MensajeFSM *mensaje)
+{
+    switch (mensaje->evento) {
+        case EV_BOTON_100G:
+            return 100;
+        case EV_BOTON_500G:
+            return 500;
+        case EV_BOTON_1000G:
+            return 1000;
+        case EV_FIN_CALIBRACION:
+            return (uint16_t)mensaje->valor_peso;
+        default:
+            return 0;
+    }
+}
+
+void task_fsm(void *taskParmPtr)
+{
+    (void)taskParmPtr;
+
+    MensajeFSM mensaje;
+    EstadoBalanza estado_actual = REPOSO;
+    uint8_t id_alimento = 0;
+    informacion_alimento macros = {0};
+
+    for (;;) {
+        if (xQueueReceive(cola_eventos, &mensaje, portMAX_DELAY) != pdTRUE) {
+            continue;
+        }
+
+        if (mensaje.evento == EV_SOBRECARGA && estado_actual != ESTADO_ERROR) {
+            estado_actual = ESTADO_ERROR;
+            enviar_comando_pantalla(CMD_ERROR, 0.0f, NULL);
+        }
+
+        switch (estado_actual) {
+            case REPOSO:
+                if (mensaje.evento == EV_TOQUE_PANTALLA) {
+                    enviar_comando_pantalla(CMD_MOSTRAR_SOLO_PESO,
+                                            mensaje.valor_peso, NULL);
+                    vTaskResume(handle_sensor_peso);
+                    estado_actual = PESAJE_NORMAL;
+                }
+                break;
+
+            case PESAJE_NORMAL:
+                if (mensaje.evento == EV_CAMBIO_PESO) {
+                    enviar_comando_pantalla(CMD_MOSTRAR_SOLO_PESO,
+                                            mensaje.valor_peso, NULL);
+                } else if (mensaje.evento == EV_ALIMENTO) {
+                    id_alimento = mensaje.id_alimento;
+                    estado_actual = MODO_NUTRICIONAL;
+                    macros = calcular_macros(id_alimento, mensaje.valor_peso);
+                    enviar_comando_pantalla(CMD_MOSTRAR_MACROSyPESO,
+                                            mensaje.valor_peso, &macros);
+                } else if (mensaje.evento == EV_TARA) {
+                    hx711_tara();
+                    macros = (informacion_alimento){0};
+                    enviar_comando_pantalla(CMD_MOSTRAR_SOLO_PESO, 0.0f,
+                                            NULL);
+                } else if (mensaje.evento == EV_TIMEOUT) {
+                    enviar_comando_pantalla(CMD_AHORRO, 0.0f, NULL);
+                    vTaskSuspend(handle_sensor_peso);
+                    estado_actual = REPOSO;
+                } else if (mensaje.evento == EV_INICIAR_CALIBRACION) {
+                    estado_actual = CALIBRACION;
+                    enviar_comando_pantalla(CMD_DIBUJAR_TARA, 0.0f, NULL);
+                    vTaskDelay(pdMS_TO_TICKS(2000));
+                    hx711_tara();
+                    enviar_comando_pantalla(CMD_PEDIR_PESO, 0.0f, NULL);
+                }
+                break;
+
+            case MODO_NUTRICIONAL:
+                if (mensaje.evento == EV_CAMBIO_PESO ||
+                    mensaje.evento == EV_ALIMENTO) {
+                    if (mensaje.evento == EV_ALIMENTO) {
+                        id_alimento = mensaje.id_alimento;
+                    }
+                    macros = calcular_macros(id_alimento, mensaje.valor_peso);
+                    enviar_comando_pantalla(CMD_MOSTRAR_MACROSyPESO,
+                                            mensaje.valor_peso, &macros);
+                    esp_enviar_macros(id_alimento, mensaje.valor_peso, macros);
+                } else if (mensaje.evento == EV_TARA) {
+                    hx711_tara();
+                    enviar_comando_pantalla(CMD_MOSTRAR_MACROSyPESO, 0.0f,
+                                            &macros);
+                } else if (mensaje.evento == EV_VOLVER) {
+                    estado_actual = PESAJE_NORMAL;
+                } else if (mensaje.evento == EV_TIMEOUT) {
+                    enviar_comando_pantalla(CMD_AHORRO, 0.0f, NULL);
+                    vTaskSuspend(handle_sensor_peso);
+                    estado_actual = REPOSO;
+                } else if (mensaje.evento == EV_INICIAR_CALIBRACION) {
+                    estado_actual = CALIBRACION;
+                    enviar_comando_pantalla(CMD_DIBUJAR_TARA, 0.0f, NULL);
+                    vTaskDelay(pdMS_TO_TICKS(2000));
+                    hx711_tara();
+                    enviar_comando_pantalla(CMD_PEDIR_PESO, 0.0f, NULL);
+                }
+                break;
+
+            case CALIBRACION:
+                if (mensaje.evento == EV_FIN_CALIBRACION ||
+                    mensaje.evento == EV_BOTON_100G ||
+                    mensaje.evento == EV_BOTON_500G ||
+                    mensaje.evento == EV_BOTON_1000G) {
+                    uint16_t peso_patron = peso_patron_calibracion(&mensaje);
+                    if (peso_patron > 0) {
+                        hx711_CalibrarEscala(peso_patron);
+                        enviar_comando_pantalla(CMD_DIBUJAR_EXITO_AHORRO,
+                                                0.0f, NULL);
+                        vTaskDelay(pdMS_TO_TICKS(1500));
+                        estado_actual = PESAJE_NORMAL;
+                    }
+                } else if (mensaje.evento == EV_VOLVER) {
+                    estado_actual = PESAJE_NORMAL;
+                    enviar_comando_pantalla(CMD_MOSTRAR_SOLO_PESO, 0.0f, NULL);
+                }
+                break;
+
+            case ESTADO_ERROR:
+                enviar_comando_pantalla(CMD_ERROR, 0.0f, NULL);
+                if (mensaje.evento == EV_RETIRA_PESO) {
+                    enviar_comando_pantalla(CMD_AHORRO, 0.0f, NULL);
+                    estado_actual = REPOSO;
+                }
+                break;
+        }
+    }
+}
+</file>
+
+</files>

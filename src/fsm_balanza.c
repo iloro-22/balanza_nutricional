@@ -46,14 +46,19 @@ void task_fsm(void *taskParmPtr)
     EstadoBalanza estado_actual = REPOSO;
     uint8_t id_alimento = 0;
     informacion_alimento macros = {0};
+    float ultimo_peso = 0.0f;
 
     for (;;) {
         if (xQueueReceive(cola_eventos, &mensaje, portMAX_DELAY) != pdTRUE) {
             continue;
         }
-
-        if (mensaje.evento == EV_SOBRECARGA) {
+      
+        if (mensaje.evento == EV_SOBRECARGA && estado_actual != ESTADO_ERROR) {
             estado_actual = ESTADO_ERROR;
+            enviar_comando_pantalla(CMD_ERROR, 0.0f, NULL);
+        }
+        if (mensaje.evento == EV_CAMBIO_PESO) {
+            ultimo_peso = mensaje.valor_peso;
         }
 
         switch (estado_actual) {
@@ -66,21 +71,22 @@ void task_fsm(void *taskParmPtr)
                 }
                 break;
 
-            case PESAJE_NORMAL:
+               case PESAJE_NORMAL:
                 if (mensaje.evento == EV_CAMBIO_PESO) {
                     enviar_comando_pantalla(CMD_MOSTRAR_SOLO_PESO,
-                                            mensaje.valor_peso, NULL);
+                                            ultimo_peso, NULL);
                 } else if (mensaje.evento == EV_ALIMENTO) {
                     id_alimento = mensaje.id_alimento;
                     estado_actual = MODO_NUTRICIONAL;
-                    macros = calcular_macros(id_alimento, mensaje.valor_peso);
+                    macros = calcular_macros(id_alimento, ultimo_peso);
                     enviar_comando_pantalla(CMD_MOSTRAR_MACROSyPESO,
-                                            mensaje.valor_peso, &macros);
+                                            ultimo_peso, &macros);
                 } else if (mensaje.evento == EV_TARA) {
                     hx711_tara();
+                    ultimo_peso = 0.0f;
                     macros = (informacion_alimento){0};
                     enviar_comando_pantalla(CMD_MOSTRAR_SOLO_PESO, 0.0f,
-                                            &macros);
+                                            NULL);
                 } else if (mensaje.evento == EV_TIMEOUT) {
                     enviar_comando_pantalla(CMD_AHORRO, 0.0f, NULL);
                     vTaskSuspend(handle_sensor_peso);
@@ -100,16 +106,21 @@ void task_fsm(void *taskParmPtr)
                     if (mensaje.evento == EV_ALIMENTO) {
                         id_alimento = mensaje.id_alimento;
                     }
-                    macros = calcular_macros(id_alimento, mensaje.valor_peso);
+                    macros = calcular_macros(id_alimento, ultimo_peso);
                     enviar_comando_pantalla(CMD_MOSTRAR_MACROSyPESO,
-                                            mensaje.valor_peso, &macros);
-                    esp_enviar_macros(id_alimento, mensaje.valor_peso, macros);
+                                            ultimo_peso, &macros);
+                } else if (mensaje.evento == EV_ENVIAR_ESP32) {
+                    esp_enviar_macros(id_alimento, ultimo_peso, macros);
                 } else if (mensaje.evento == EV_TARA) {
                     hx711_tara();
+                    ultimo_peso = 0.0f;
+                    macros = (informacion_alimento){0};
                     enviar_comando_pantalla(CMD_MOSTRAR_MACROSyPESO, 0.0f,
                                             &macros);
                 } else if (mensaje.evento == EV_VOLVER) {
                     estado_actual = PESAJE_NORMAL;
+                    enviar_comando_pantalla(CMD_MOSTRAR_SOLO_PESO,
+                                            ultimo_peso, NULL);
                 } else if (mensaje.evento == EV_TIMEOUT) {
                     enviar_comando_pantalla(CMD_AHORRO, 0.0f, NULL);
                     vTaskSuspend(handle_sensor_peso);
@@ -133,11 +144,15 @@ void task_fsm(void *taskParmPtr)
                         hx711_CalibrarEscala(peso_patron);
                         enviar_comando_pantalla(CMD_DIBUJAR_EXITO_AHORRO,
                                                 0.0f, NULL);
+                        vTaskDelay(pdMS_TO_TICKS(1500));
                         estado_actual = PESAJE_NORMAL;
+                        enviar_comando_pantalla(CMD_MOSTRAR_SOLO_PESO,
+                                                ultimo_peso, NULL);
                     }
                 } else if (mensaje.evento == EV_VOLVER) {
                     estado_actual = PESAJE_NORMAL;
-                    enviar_comando_pantalla(CMD_MOSTRAR_SOLO_PESO, 0.0f, NULL);
+                    enviar_comando_pantalla(CMD_MOSTRAR_SOLO_PESO,
+                                            ultimo_peso, NULL);
                 }
                 break;
 
@@ -147,9 +162,6 @@ void task_fsm(void *taskParmPtr)
                     enviar_comando_pantalla(CMD_AHORRO, 0.0f, NULL);
                     estado_actual = REPOSO;
                 }
-                break;
-
-            case TARA:
                 break;
         }
     }

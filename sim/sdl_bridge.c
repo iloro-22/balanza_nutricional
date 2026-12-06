@@ -181,40 +181,41 @@ void delay(uint32_t ms) {
 
 void SSP1_Init(void) {}
 void SSP1_change_format(uint8_t bits) {}
+void SSP1_setSpeed(uint32_t hz) {}
 
 // Procesa cada byte transmitido por la libreria ili9341.c
-uint8_t SSP1_transfer_byte(uint8_t byte) {
+bool SSP1_transfer_byte(uint8_t data, uint8_t *out) {
     if (sim_dc == 0) {
         // Es un Comando de la pantalla
-        sim_cmd = byte;
+        sim_cmd = data;
         sim_param_count = 0;
         is_msb = true;
     } else {
         // Son Datos enviados a la pantalla
         switch (sim_cmd) {
             case 0x2A: // Setear ventana de columnas (X)
-                if (sim_param_count == 0) win_x1 = (byte << 8);
-                else if (sim_param_count == 1) { win_x1 |= byte; cur_x = win_x1; }
-                else if (sim_param_count == 2) win_x2 = (byte << 8);
-                else if (sim_param_count == 3) win_x2 |= byte;
+                if (sim_param_count == 0) win_x1 = (data << 8);
+                else if (sim_param_count == 1) { win_x1 |= data; cur_x = win_x1; }
+                else if (sim_param_count == 2) win_x2 = (data << 8);
+                else if (sim_param_count == 3) win_x2 |= data;
                 sim_param_count++;
                 break;
 
             case 0x2B: // Setear ventana de filas (Y)
-                if (sim_param_count == 0) win_y1 = (byte << 8);
-                else if (sim_param_count == 1) { win_y1 |= byte; cur_y = win_y1; }
-                else if (sim_param_count == 2) win_y2 = (byte << 8);
-                else if (sim_param_count == 3) win_y2 |= byte;
+                if (sim_param_count == 0) win_y1 = (data << 8);
+                else if (sim_param_count == 1) { win_y1 |= data; cur_y = win_y1; }
+                else if (sim_param_count == 2) win_y2 = (data << 8);
+                else if (sim_param_count == 3) win_y2 |= data;
                 sim_param_count++;
                 break;
 
             case 0x2C: // Escritura de pixeles en memoria (RAMWR)
             case 0x3C:
                 if (is_msb) {
-                    msb_byte = byte;
+                    msb_byte = data;
                     is_msb = false;
                 } else {
-                    uint16_t color565 = (msb_byte << 8) | byte;
+                    uint16_t color565 = (msb_byte << 8) | data;
                     sdl_put_pixel(cur_x, cur_y, color565);
                     cur_x++;
                     if (cur_x > win_x2) {
@@ -231,7 +232,8 @@ uint8_t SSP1_transfer_byte(uint8_t byte) {
                 break;
         }
     }
-    return 0;
+    if (out) *out = 0;  // El simulador no emula MISO; devuelve 0 por MISO
+    return true;
 }
 
 // ============================================================================
@@ -241,6 +243,10 @@ uint8_t SSP1_transfer_byte(uint8_t byte) {
 bool XPT2046_isPress(void) {
     sdl_poll_events();
     return sim_touch_pressed;
+}
+
+void XPT2046_init(void) {
+    /* Mock: el tactil se emula con el raton de SDL */
 }
 
 bool XPT2046_getTouch(uint16_t *x, uint16_t *y) {

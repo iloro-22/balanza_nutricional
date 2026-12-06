@@ -1,38 +1,38 @@
-#ifndef XPT2046_H
-#define XPT2046_H
+#ifndef XPT2046_H_
+#define XPT2046_H_
+
+#include "sapi.h"
+#include "ili9341.h"
 #include <stdint.h>
 #include <stdbool.h>
-#include "sapi.h"
-// Resolución del display ILI9341
-#define LCD_WIDTH      240
-#define LCD_HEIGHT     320
 
-// Valores analógicos crudos (RAW) típicos del XPT2046 (a ajustar con la placa real)
-#define XPT2046_RAW_X_MIN   200
-#define XPT2046_RAW_X_MAX   3800
+/* Pines del Táctil */
+#define XPT2046_CS   T_FIL1  // P1-36
+#define XPT2046_IRQ  T_FIL3  // P1-38 (única configuración de TP_IRQ)
+#define XPT2046_MISO GPIO1   // P2-32 (MISO trasladado a GPIO1)
 
-#define XPT2046_RAW_Y_MIN   200
-#define XPT2046_RAW_Y_MAX   3800
-/*Definicion de Pines*/
-#define XPT2046_CS GPIO3
-#define XPT2046_IRQ GPIO4
-/*Como el HW que compremos puede tener soldado el flex en forma invertida defino estas constantes
-    para en caso de ser asi solo cambiar un valor*/
-// ============================================================================
-// CONFIGURACIÓN DE ORIENTACIÓN DEL TÁCTIL
-// ============================================================================
-// 0 = Modo Directo (Normal)
-// 1 = Modo Invertido (Espejado)
+/* Límites crudos calibrados para tu panel (ADC 12 bits) */
+#define XPT2046_RAW_X_MIN  120
+#define XPT2046_RAW_X_MAX  3709
+#define XPT2046_RAW_Y_MIN  124
+#define XPT2046_RAW_Y_MAX  3872
 
-#define XPT2046_INVERT_X    0   // Cambiar a 1 si el eje X responde al revés
-#define XPT2046_INVERT_Y    0   // Cambiar a 1 si el eje Y responde al revés
-#define XPT2046_SWAP_XY     0   // Cambiar a 1 si la pantalla está rotada (X se vuelve Y)
+/* Orientación para pantalla horizontal (320x240) */
+#define XPT2046_SWAP_XY    1
+#define XPT2046_INVERT_X   0
+#define XPT2046_INVERT_Y   1
 
-/*Prototipos de funciones*/
-uint16_t XPT2046_mapX(uint16_t rawX);
-uint16_t XPT2046_mapY(uint16_t rawY);
+#ifndef LCD_WIDTH
+#define LCD_WIDTH   ILI9341_WIDTH
+#endif
+#ifndef LCD_HEIGHT
+#define LCD_HEIGHT  ILI9341_HEIGHT
+#endif
+
 void XPT2046_init(void);
 bool XPT2046_isPress(void);
+uint16_t XPT2046_mapX(uint16_t rawX);
+uint16_t XPT2046_mapY(uint16_t rawY);
 bool XPT2046_getTouch(uint16_t *x, uint16_t *y);
 
-#endif /* XPT2046_H */
+#endif /* XPT2046_H_ */
