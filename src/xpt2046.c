@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include "FreeRTOS.h"
 #include "task.h"
+
 #define XPT_SPI_BITRATE_HZ   50000U     // 50 kHz -> 20 us por bit para leer GPIO1 en sincronía
 #define LCD_SPI_BITRATE_HZ   2000000U   // 2 MHz original para la pantalla ILI9341
 
@@ -70,9 +71,6 @@ void XPT2046_init(void)
 {
     XPT2046_enableCycleCounter();
 
-    /* TP_IRQ (P1-38 / T_FIL3): única configuración */
-    gpioInit(XPT2046_IRQ, GPIO_INPUT_PULLUP);
-
     /* MISO trasladado a GPIO1 (P2-32 / P6_4) */
     Chip_SCU_PinMuxSet(0x6, 4, MD_PLN | MD_EZI | FUNC0);
     gpioInit(XPT2046_MISO, GPIO_INPUT_PULLUP);
@@ -84,7 +82,8 @@ void XPT2046_init(void)
 
 bool XPT2046_isPress(void)
 {
-    return (gpioRead(XPT2046_IRQ) == OFF);
+    uint16_t x, y;
+    return XPT2046_getTouch(&x, &y);
 }
 
 uint16_t XPT2046_mapX(uint16_t rawX)
@@ -105,10 +104,6 @@ uint16_t XPT2046_mapY(uint16_t rawY)
 
 bool XPT2046_getTouch(uint16_t *x, uint16_t *y)
 {
-    if (!XPT2046_isPress()) {
-        return false;
-    }
-
     const uint8_t CMD_X = 0xD0;
     const uint8_t CMD_Y = 0x90;
 
@@ -136,12 +131,13 @@ bool XPT2046_getTouch(uint16_t *x, uint16_t *y)
         muestrasY[i] = XPT2046_leerCanal(CMD_Y);
         delay_blocking_ms(1);
     }
-    
+
     gpioWrite(XPT2046_CS, ON);
     Chip_SSP_Disable(LPC_SSP1);
     Chip_SSP_SetFormat(LPC_SSP1, SSP_BITS_8, SSP_FRAMEFORMAT_SPI, SSP_CLOCK_CPHA0_CPOL0);
     Chip_SSP_SetBitRate(LPC_SSP1, LCD_SPI_BITRATE_HZ);
     Chip_SSP_Enable(LPC_SSP1);
+
     /* Ordenar muestras (burbuja) para tomar la mediana */
     for (uint8_t i = 0; i < 4; i++) {
         for (uint8_t j = 0; j < 4 - i; j++) {
@@ -162,20 +158,23 @@ bool XPT2046_getTouch(uint16_t *x, uint16_t *y)
     uint16_t rawY = (muestrasY[1] + muestrasY[2] + muestrasY[3]) / 3;
 
     if (rawX < 100 || rawY < 100 || rawX > 4000 || rawY > 4000) {
-        printf("[XPT] Descartado por rango -> rawX=%u | rawY=%u\r\n", rawX, rawY);
-        fflush(stdout); 
-       return false;
+        static uint8_t div_idle = 0;
+        if (++div_idle >= 20) {
+            div_idle = 0;
+            printf("[XPT IDLE] rawX=%u | rawY=%u\r\n", rawX, rawY);
+        }
+        return false;
     }
-
-
 
 #if XPT2046_SWAP_XY
     uint16_t temp = rawX;
     rawX = rawY;
     rawY = temp;
 #endif
+
     uint16_t mappedX = XPT2046_mapX(rawX);
     uint16_t mappedY = XPT2046_mapY(rawY);
+
 #if XPT2046_INVERT_X
     if (mappedX < LCD_WIDTH) mappedX = (LCD_WIDTH - 1) - mappedX;
 #endif
@@ -183,6 +182,8 @@ bool XPT2046_getTouch(uint16_t *x, uint16_t *y)
 #if XPT2046_INVERT_Y
     if (mappedY < LCD_HEIGHT) mappedY = (LCD_HEIGHT - 1) - mappedY;
 #endif
+
+    printf("[XPT TOUCH] raw=(%u, %u) -> px=(%u, %u)\r\n", rawX, rawY, mappedX, mappedY);
 
     if (x) *x = mappedX;
     if (y) *y = mappedY;
