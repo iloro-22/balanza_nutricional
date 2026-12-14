@@ -23,7 +23,7 @@
 #define ILI9341_BLUE    0x001F
 #define ILI9341_YELLOW  0xFFE0
 #define ILI9341_NAVY    0x000F
-
+#define ILI9341_GRAY  0xC618
 /* Prototipos */
 void delay_blocking_ms(uint32_t ms);
 void writeCommand(uint8_t cmd);

@@ -139,10 +139,14 @@ void ILI9341_drawRect(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t c
 void ILI9341_drawChar(uint16_t x, uint16_t y, char c, uint16_t color, uint16_t bg) {
     if (c < 32 || c > 126) return;
 
+    // En tu font8x8: números en MSB-first (0x80 >> j) y letras en LSB-first (1 << j)
+    uint8_t es_numero = (c >= '0' && c <= '9');
+
     for (uint8_t i = 0; i < 8; i++) {
         uint8_t line = font8x8[c - 32][i];
         for (uint8_t j = 0; j < 8; j++) {
-            if (line & (1 << j)) {
+            uint8_t mask = es_numero ? (0x80 >> j) : (1 << j);
+            if (line & mask) {
                 ILI9341_drawPixel(x + j, y + i, color);
             } else {
                 ILI9341_drawPixel(x + j, y + i, bg);

@@ -161,7 +161,6 @@ bool XPT2046_getTouch(uint16_t *x, uint16_t *y)
         static uint8_t div_idle = 0;
         if (++div_idle >= 20) {
             div_idle = 0;
-            printf("[XPT IDLE] rawX=%u | rawY=%u\r\n", rawX, rawY);
         }
         return false;
     }
@@ -183,7 +182,6 @@ bool XPT2046_getTouch(uint16_t *x, uint16_t *y)
     if (mappedY < LCD_HEIGHT) mappedY = (LCD_HEIGHT - 1) - mappedY;
 #endif
 
-    printf("[XPT TOUCH] raw=(%u, %u) -> px=(%u, %u)\r\n", rawX, rawY, mappedX, mappedY);
 
     if (x) *x = mappedX;
     if (y) *y = mappedY;
